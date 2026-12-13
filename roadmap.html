@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Two-Stage Roadmap — Golditree: The simplest, liberal and elegant Bitcoin cryptography hardening</title>
+  <meta name="description" content="Golditree's two-soft-fork roadmap and BIP-8 activation schedule: bundled miner-activated Golditree deployment (BIP-P2ST, BIP-LeafScript, BIP-Schnorr448SF, and BIP-54), followed 6 months later by Hashgrind (~2 KB SLINKS and SPRINGS hash-based signatures).">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="canonical" href="https://golditree.org/roadmap.html">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-mark" src="assets/img/golditree-logo.png" alt="Golditree" width="30" height="30">
+        <span>Golditree</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="index.html">Overview</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="p2st.html">P2ST</a>
+        <a href="cryptography.html">Cryptography</a>
+        <a href="roadmap.html" aria-current="page">Roadmap</a>
+        <a href="standards.html">BIPs</a>
+        <a href="sponsors.html">Sponsors</a>
+      </nav>
+
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav class="mobile-nav-panel" aria-label="Mobile navigation">
+          <a href="index.html">Overview</a>
+          <a href="architecture.html">Architecture</a>
+          <a href="p2st.html">P2ST</a>
+          <a href="cryptography.html">Cryptography</a>
+          <a href="roadmap.html" aria-current="page">Roadmap</a>
+          <a href="standards.html">BIPs</a>
+          <a href="sponsors.html">Sponsors</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <h1>Two-Stage Soft-Fork Roadmap</h1>
+        <p>
+          Bundled <a href="https://github.com/BP-WG/bips/blob/golditree/bip-golditree.md" rel="noopener noreferrer"><code>BIP-Golditree</code></a> activation (<code>P2ST</code>, <code>LeafScript</code>, <code>Decaf448</code>, and <code>BIP-54</code>) via pure height-based <code>BIP-8</code>, followed six months later by ~2 KB hash-based signatures in <strong>Hashgrind</strong>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="stages">
+      <div class="container">
+        <div class="twostep-stage">
+          <div class="twostep-grid">
+            <article class="twostep-card twostep-card-gold">
+              <div class="twostep-art twostep-art-gold">
+                <img class="twostep-img twostep-img-gold twostep-img-glow" src="assets/img/golditree-logo.png" alt="Golditree soft-fork golden Merkle tree emblem" width="260" height="260">
+              </div>
+
+              <div class="twostep-body">
+                <span class="twostep-step twostep-step-gold">Stage 1 · BIP-Golditree</span>
+                <h3>Golditree</h3>
+                <p>
+                  Named after the <strong>Goldi</strong>locks prime field and Pay-to-Script-<strong>Tree</strong>: atomically activates four consensus specifications in one deployment.
+                </p>
+                <ul>
+                  <li>
+                    <strong>Atomic 4-BIP consensus bundle:</strong> Enforces <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0054.md" rel="noopener noreferrer"><code>BIP-54</code></a>, <a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2st.md" rel="noopener noreferrer"><code>BIP-P2ST</code></a>, <a href="https://github.com/BP-WG/bips/blob/golditree/bip-leafscript.md" rel="noopener noreferrer"><code>BIP-LeafScript</code></a>, and <a href="https://github.com/BP-WG/bips/blob/golditree/bip-schnorr448sf.md" rel="noopener noreferrer"><code>BIP-Schnorr448SF</code></a> simultaneously (~100 lines of normative pseudocode).
+                  </li>
+                  <li>
+                    <strong>Hides keys &amp; hardens ECC:</strong> Unspent <code>OP_2 &lt;32B STHash&gt;</code> outputs reveal no elliptic-curve coordinates; active signing, MuSig2, and FROST upgrade to 448-bit <code>Decaf448</code> (112 B sigs).
+                  </li>
+                  <li>
+                    <strong>Height-based <code>BIP-8</code> MASF:</strong> <code>nVersion</code> bit <code>3</code>, <code>≥ 95%</code> threshold over 6 months, <code>lockinontimeout = false</code>, and a guaranteed ≥ 6-month <code>LOCKED_IN</code> grace period.
+                  </li>
+                </ul>
+              </div>
+            </article>
+
+            <div class="twostep-bridge" aria-label="6 months interval between Golditree and Hashgrind">
+              <div class="twostep-interval">6 months</div>
+              <div class="twostep-arrow" aria-hidden="true"></div>
+              <div class="twostep-bridge-note">Same <code>P2ST</code> (<code>bc:</code>) addresses<br><code>OP_SUCCESSx</code> (<code>0xEB</code>–<code>0xFE</code>)</div>
+            </div>
+
+            <article class="twostep-card twostep-card-mint">
+              <div class="twostep-art twostep-art-mint">
+                <img class="twostep-img twostep-img-mint" src="assets/img/hashgrind-logo.png" alt="Hashgrind soft-fork hash-grinding blade emblem" width="260" height="260">
+              </div>
+
+              <div class="twostep-body">
+                <span class="twostep-step twostep-step-mint">Stage 2 · +6 Months</span>
+                <h3>Hashgrind</h3>
+                <p>
+                  Activates <strong>“grinded-hash”</strong> post-quantum signature opcodes inside <code>LeafScript</code> using reserved <code>OP_SUCCESSx</code> slots:
+                </p>
+                <ul>
+                  <li>
+                    <strong>SLINKS:</strong> State<span class="hl-green">less</span> slim <strong>~2 KB <code>SPHINCS+</code></strong>, compressed via signer-side hash grinding (<a href="https://www.yukon.org/shrincspl-us" rel="noopener noreferrer">yukon.org/shrincspl-us</a>) so any seed backup signs without state.
+                  </li>
+                  <li>
+                    <strong>SPRINGS:</strong> State<span class="hl-gold">ful</span> <strong><code>SHRINCS</code></strong> for compact routine spending, with stateless fallback to 2 KB <code>SLINKS</code> so backup recovery never strands funds.
+                  </li>
+                  <li>
+                    <strong>Zero address migration:</strong> Drops into existing <code>P2ST</code> Merkle roots alongside <code>secp256k1</code> and <code>Decaf448</code> leaves without SegWit v3.
+                  </li>
+                </ul>
+              </div>
+            </article>
+          </div>
+
+          <div class="twostep-footer">
+            <span>Consensus deployment specified in <a href="https://github.com/BP-WG/bips/blob/golditree/bip-golditree.md" rel="noopener noreferrer"><code>bip-golditree.md</code></a>: <code>name = "golditree"</code>, GBT rule <code>"!golditree"</code>, <code>bit = 3</code> (<code>0x00000008</code>).</span>
+            <a class="twostep-link" href="https://github.com/BP-WG/bips/blob/golditree/bip-golditree.md" rel="noopener noreferrer">Read BIP-Golditree →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="activation">
+      <div class="container">
+        <div class="section-head">
+          <h2>BIP-Golditree activation schedule</h2>
+          <p class="section-intro">
+            <a href="https://github.com/BP-WG/bips/blob/golditree/bip-golditree.md" rel="noopener noreferrer"><code>BIP-Golditree</code></a> uses unmodified height-based <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0008.mediawiki" rel="noopener noreferrer"><code>BIP-8</code></a> aligned to exact <code>2,016</code>-block retarget boundaries, anchoring every lock-in path to a single deterministic activation height.
+          </p>
+        </div>
+
+        <div class="activation-stage">
+          <div class="state-pipeline">
+            <article class="state-card state-card-defined">
+              <div class="state-step-head">
+                <span class="state-tag state-tag-defined">DEFINED</span>
+                <span class="state-height"><code>h &lt; H_start</code></span>
+              </div>
+              <h3 class="state-title">Release lead-in</h3>
+              <div class="state-duration">~1 month (≈ 2 periods)</div>
+              <p class="state-desc">
+                <code>H_start</code> is an exact multiple of <code>2,016</code> scheduled ~4,032 blocks after reference client releases. Nodes keep SegWit v2 non-standard; wallets must not fund mainnet <code>P2ST</code> outputs yet.
+              </p>
+            </article>
+
+            <article class="state-card state-card-started">
+              <div class="state-step-head">
+                <span class="state-tag state-tag-started">STARTED</span>
+                <span class="state-height"><code>H_start .. +26,207</code></span>
+              </div>
+              <h3 class="state-title">Miner signalling</h3>
+              <div class="state-duration">13 periods · 26,208 blocks (~6 mo)</div>
+              <p class="state-desc">
+                Miners signal <code>nVersion</code> bit <code>3</code> (<code>0x20000008</code>). Locks in at the first retarget boundary where <strong><code>1,916 / 2,016</code> blocks (<code>≥ 95.04%</code>)</strong> signal—twice Taproot’s Speedy Trial window.
+              </p>
+            </article>
+
+            <article class="state-card state-card-locked">
+              <div class="state-step-head">
+                <span class="state-tag state-tag-locked">LOCKED_IN</span>
+                <span class="state-height"><code>H_lock .. +52,415</code></span>
+              </div>
+              <h3 class="state-title">Upgrade grace window</h3>
+              <div class="state-duration">13–25 periods · ≥ 6 to 11.5 mo</div>
+              <p class="state-desc">
+                <code>minimum_activation_height = H_start + 52,416</code> guarantees at least <code>26,208</code> blocks (~6 months) even on Period 13 lock-in so pools (<code>"!golditree"</code>), nodes, exchanges, and signers upgrade safely.
+              </p>
+            </article>
+
+            <article class="state-card state-card-active">
+              <div class="state-step-head">
+                <span class="state-tag state-tag-active">ACTIVE</span>
+                <span class="state-height"><code>h ≥ H_start + 52,416</code></span>
+              </div>
+              <h3 class="state-title">Atomic enforcement</h3>
+              <div class="state-duration">26 periods from H_start</div>
+              <p class="state-desc">
+                <code>BIP-54</code>, <code>BIP-P2ST</code>, <code>BIP-LeafScript</code>, and <code>BIP-Schnorr448SF</code> enforce simultaneously on a retarget boundary, retiring <code>BIP-30</code> lookups and enabling standard <code>bc:</code> spends.
+              </p>
+            </article>
+          </div>
+
+          <div class="height-tracks">
+            <div class="height-tracks-head">
+              <h3>Mainnet block-height trajectories</h3>
+              <div class="height-tracks-sub">
+                Illustrative <code>BIP-Golditree</code> vector: <code>H_start = 1,008,000</code>, <code>timeoutheight = 1,034,208</code>, <code>H_act = 1,060,416</code>
+              </div>
+            </div>
+
+            <div class="height-ruler" aria-hidden="true">
+              <div class="height-ruler-spacer">Retarget boundary</div>
+              <div class="height-ruler-ticks">
+                <div class="ruler-tick">
+                  <strong>H_start (1,008,000)</strong>
+                  Periods 1–13 (+0 .. +26,208)
+                </div>
+                <div class="ruler-tick">
+                  <strong>timeoutheight (1,034,208)</strong>
+                  Periods 14–26 (+26,208 .. +52,416)
+                </div>
+                <div class="ruler-tick">
+                  <strong>H_act (1,060,416)</strong>
+                  Permanent
+                </div>
+              </div>
+            </div>
+
+            <div class="track-row">
+              <div class="track-label">
+                Early lock-in (Period 1)
+                <span>≥ 1,916 blocks in 1,008,000..1,010,015</span>
+              </div>
+              <div class="track-bar">
+                <div class="track-seg seg-started-1" title="Period 1 STARTED (2,016 blocks)">P1</div>
+                <div class="track-seg seg-locked-25" title="25 periods LOCKED_IN (50,400 blocks ≈ 11.5 months)">LOCKED_IN · 25 periods (50,400 blocks ≈ 11.5 mo)</div>
+                <div class="track-seg seg-active-end">ACTIVE</div>
+              </div>
+            </div>
+
+            <div class="track-row">
+              <div class="track-label">
+                Final-period lock-in (Period 13)
+                <span>≥ 1,916 blocks in 1,032,192..1,034,207</span>
+              </div>
+              <div class="track-bar">
+                <div class="track-seg seg-started-13">STARTED · 13 periods (26,208 blocks ≈ 6 mo)</div>
+                <div class="track-seg seg-locked-13">LOCKED_IN · 13 periods (26,208 blocks ≈ 6 mo)</div>
+                <div class="track-seg seg-active-end">ACTIVE</div>
+              </div>
+            </div>
+
+            <div class="track-row">
+              <div class="track-label">
+                No 95% consensus
+                <span>≤ 1,915 blocks in all 13 periods</span>
+              </div>
+              <div class="track-bar">
+                <div class="track-seg seg-started-13">STARTED · 13 periods (&lt; 95% signalling)</div>
+                <div class="track-seg seg-failed-end">FAILED at timeoutheight · No MUST_SIGNAL split</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="failed-note">
+            <strong>Clean timeout without chain-split risk (<code>lockinontimeout = false</code>):</strong> Unlike forced-signalling proposals such as <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0110.mediawiki" rel="noopener noreferrer"><code>BIP-110</code></a>, <code>BIP-Golditree</code> never enters <code>BIP-8</code>’s <code>MUST_SIGNAL</code> phase and never places bit <code>3</code> in <code>vbrequired</code>. If miner readiness stays below <code>1,916 / 2,016</code> across all 13 periods, the state machine transitions cleanly to <code>FAILED</code> at <code>timeoutheight</code> so any objections can be resolved before a future redeployment.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="principles">
+      <div class="container">
+        <div class="section-head">
+          <h2>Upgrade &amp; deployment rationale</h2>
+          <p class="section-intro">
+            Why Golditree pairs an immediate four-BIP consensus bundle with a voluntary, two-stage cryptographic transition:
+          </p>
+        </div>
+
+        <div class="goals-list">
+          <article class="goal-row">
+            <div class="goal-art">
+              <svg class="goal-svg" viewBox="0 0 280 164" width="280" height="164" aria-hidden="true" focusable="false">
+                <path d="M56 74 C64 46, 78 34, 98 30" class="gi-dead-branch" />
+                <path d="M101 25 L109 33 M109 25 L101 33" class="gi-x-coral-sm-bold" />
+
+                <path d="M96 94 C106 120, 120 132, 140 136" class="gi-dead-branch" />
+                <path d="M143 132 L151 140 M151 132 L143 140" class="gi-x-coral-sm-bold" />
+
+                <path d="M132 74 C140 48, 154 36, 172 32" class="gi-dead-branch" />
+                <path d="M175 27 L183 35 M183 27 L175 35" class="gi-x-coral-sm-bold" />
+
+                <line x1="22" y1="84" x2="188" y2="84" class="gi-spine-mint" />
+                <circle cx="44" cy="84" r="10" class="gi-node-sky" />
+                <polygon points="114,71 127,84 114,97 101,84" class="gi-node-mint" />
+
+                <polygon points="224,48 249.5,58.5 260,84 249.5,109.5 224,120 198.5,109.5 188,84 198.5,58.5" class="gi-fill-bronze" />
+                <polygon points="224,55 244.5,63.5 253,84 244.5,104.5 224,113 203.5,104.5 195,84 203.5,63.5" class="gi-fill-gold" />
+                <polyline points="212,84 220,93 237,74" class="gi-check-cutout" />
+              </svg>
+            </div>
+            <div class="goal-copy">
+              <h3>Atomic 4-BIP consensus bundle, decoupled wallet standards</h3>
+              <p>
+                <code>BIP-P2ST</code>, <code>BIP-LeafScript</code>, and <code>BIP-Schnorr448SF</code> form one vertical stack—audited as separate modular BIPs, activated atomically alongside <code>BIP-54</code> to eliminate intermediate half-upgraded states and retire <code>BIP-30</code> checks before block <code>1,983,702</code>. Companion wallet specs (<a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2staddr.md" rel="noopener noreferrer"><code>BIP-P2STAddr</code></a> and <a href="https://github.com/BP-WG/bips/blob/golditree/bip-schnorr448util.md" rel="noopener noreferrer"><code>BIP-Schnorr448Util</code></a>) stay outside consensus so signers can iterate freely.
+              </p>
+            </div>
+          </article>
+
+          <article class="goal-row">
+            <div class="goal-art">
+              <svg class="goal-svg" viewBox="0 0 280 164" width="280" height="164" aria-hidden="true" focusable="false">
+                <path d="M44 26 H110 L117 17 L122 29" class="gi-wire-snapped" />
+                <path d="M222 26 H154 L147 35 L142 21" class="gi-wire-snapped" />
+                <path d="M128 21 L138 31 M138 21 L128 31" class="gi-x-coral-bold" />
+
+                <line x1="20" y1="64" x2="248" y2="64" class="gi-rail-green" />
+                <polyline points="240,57 250,64 240,71" class="gi-rail-green" />
+                <circle cx="52" cy="64" r="6.5" class="gi-node-green" />
+                <circle cx="176" cy="64" r="6.5" class="gi-node-green" />
+
+                <line x1="20" y1="98" x2="248" y2="98" class="gi-rail-green" />
+                <polyline points="240,91 250,98 240,105" class="gi-rail-green" />
+                <circle cx="72" cy="98" r="6.5" class="gi-node-green" />
+
+                <path d="M116 98 C148 98, 158 138, 206 138" class="gi-stem-gold gi-dash-flow" />
+                <circle cx="116" cy="98" r="6.5" class="gi-fill-gold" />
+
+                <path d="M204 138 C214 118, 238 116, 258 128 C245 149, 220 152, 204 138 Z" class="gi-fill-gold" />
+                <path d="M207 138 Q229 134 247 129" class="gi-vein-cutout" />
+              </svg>
+            </div>
+            <div class="goal-copy">
+              <h3>Non-coercive activation and perpetual UTXO compatibility</h3>
+              <p>
+                Deployment anchors strictly to deterministic block heights—immune to timestamp manipulation—and requires overwhelming <code>≥ 95%</code> miner readiness with no forced-signalling phase. After activation, legacy <code>1...</code>, SegWit <code>bc1q...</code>, and Taproot <code>bc1p...</code> outputs remain spendable indefinitely with zero burn heights, penalties, or quantum tripwires.
+              </p>
+            </div>
+          </article>
+
+          <article class="goal-row">
+            <div class="goal-art">
+              <svg class="goal-svg" viewBox="0 0 280 164" width="280" height="164" aria-hidden="true" focusable="false">
+                <line x1="16" y1="75" x2="94" y2="75" class="gi-axis-muted" />
+                <line x1="54" y1="36" x2="54" y2="114" class="gi-axis-muted" />
+                <path d="M83.7,103.3 L77.9,95.0 L72.4,89.3 L67.2,87.2 L62.3,88.4 L57.6,91.0 L53.3,93.5 L49.2,95.5 L45.5,96.9 L42.0,97.5 L38.9,97.3 L36.1,96.5 L33.6,95.0 L31.4,92.8 L29.6,90.2 L28.1,87.1 L27.0,83.5 L26.3,79.6 L26.0,75.0 L26.3,70.4 L27.0,66.5 L28.1,62.9 L29.6,59.8 L31.4,57.2 L33.6,55.0 L36.1,53.5 L38.9,52.7 L42.0,52.5 L45.5,53.1 L49.2,54.5 L53.3,56.5 L57.6,59.0 L62.3,61.6 L67.2,62.8 L72.4,60.7 L77.9,55.0 L83.7,46.7" class="gi-ec-coral" />
+                <line x1="25.9" y1="99.1" x2="85.9" y2="45.6" class="gi-secant-coral" />
+                <circle cx="32.1" cy="93.6" r="4" class="gi-point-coral" />
+                <circle cx="66.6" cy="62.8" r="4" class="gi-point-coral" />
+                <text x="54" y="150" text-anchor="middle" class="gi-tag-coral">256b</text>
+
+                <path d="M106 75 H134 M125 66 L135 75 L125 84" class="gi-arrow-gold" />
+
+                <path d="M204 15 L254 29 V73 C254 101, 231 119, 204 131 C177 119, 154 101, 154 73 V29 Z" class="gi-fill-bronze" />
+                <path d="M204 21 L248 33.5 V72.5 C248 96.5, 228 113, 204 124 C180 113, 160 96.5, 160 72.5 V33.5 Z" class="gi-fill-gold" />
+                <path d="M204 28.5 L240.5 39 V71.5 C240.5 91.5, 224 106, 204 115.5 C184 106, 167.5 91.5, 167.5 71.5 V39 Z" class="gi-fill-black" />
+                <line x1="173" y1="69" x2="235" y2="69" class="gi-axis-vault" />
+                <line x1="204" y1="38" x2="204" y2="100" class="gi-axis-vault" />
+                <path d="M230.5,69.0 L229.1,65.7 L226.4,63.0 L223.8,60.8 L221.5,58.9 L219.5,57.1 L217.7,55.3 L215.9,53.5 L214.1,51.5 L212.2,49.2 L210.0,46.6 L207.3,43.9 L204.0,42.5 L200.7,43.9 L198.0,46.6 L195.8,49.2 L193.9,51.5 L192.1,53.5 L190.3,55.3 L188.5,57.1 L186.5,58.9 L184.2,60.8 L181.6,63.0 L178.9,65.7 L177.5,69.0 L178.9,72.3 L181.6,75.0 L184.2,77.2 L186.5,79.1 L188.5,80.9 L190.3,82.7 L192.1,84.5 L193.9,86.5 L195.8,88.8 L198.0,91.4 L200.7,94.1 L204.0,95.5 L207.3,94.1 L210.0,91.4 L212.2,88.8 L214.1,86.5 L215.9,84.5 L217.7,82.7 L219.5,80.9 L221.5,79.1 L223.8,77.2 L226.4,75.0 L229.1,72.3 Z" class="gi-ec-mint" />
+                <circle cx="219.4" cy="57.0" r="4.8" class="gi-point-gold" />
+                <text x="204" y="150" text-anchor="middle" class="gi-tag-gold">448b</text>
+              </svg>
+            </div>
+            <div class="goal-copy">
+              <h3>Stage 1: Hash-hidden keys at rest + 448-bit active signing</h3>
+              <p>
+                Moving funds into SegWit v2 <code>P2ST</code> immediately shields unspent outputs behind 256-bit tagged <code>SHA-256</code> (<code>STHash</code>) rather than raw curve points, while <code>Decaf448</code> (<code>RFC 9496</code>) raises broadcast-time discrete-log security from ~128 bits to ~223 bits in 112-byte signatures compatible with MuSig2, FROST, and PTLCs.
+              </p>
+            </div>
+          </article>
+
+          <article class="goal-row">
+            <div class="goal-art">
+              <svg class="goal-svg" viewBox="0 0 280 164" width="280" height="164" aria-hidden="true" focusable="false">
+                <line x1="14" y1="130" x2="268" y2="130" class="gi-baseline" />
+
+                <rect x="22" y="24" width="50" height="17" rx="3" class="gi-slab-coral" />
+                <rect x="22" y="45" width="50" height="17" rx="3" class="gi-slab-coral" />
+                <rect x="22" y="66" width="50" height="17" rx="3" class="gi-slab-coral" />
+                <rect x="22" y="87" width="50" height="17" rx="3" class="gi-slab-coral" />
+                <rect x="22" y="108" width="50" height="17" rx="3" class="gi-slab-coral" />
+                <text x="47" y="150" text-anchor="middle" class="gi-tag-coral">~5 KB</text>
+
+                <path d="M82 86 H96 M180 86 H194 M188 80 L196 86 L188 92" class="gi-arrow-teal" />
+                <g class="gi-spin-mid">
+                  <circle cx="138" cy="86" r="29" class="gi-blade-teeth" />
+                  <circle cx="138" cy="86" r="24" class="gi-blade-core" />
+                </g>
+                <path d="M134 74 L131 98 M145 74 L142 98 M126 82 H150 M125 91 H149" class="gi-cutout-stroke" />
+
+                <path d="M204 88 V121 Q204 126 209 126 H259 Q264 126 264 121 V88" class="gi-cradle-gold" />
+                <rect x="211" y="101" width="46" height="19" rx="4" class="gi-fill-mint-bright" />
+                <text x="234" y="150" text-anchor="middle" class="gi-tag-mint">~2 KB</text>
+              </svg>
+            </div>
+            <div class="goal-copy">
+              <h3>Stage 2 (+6 months): ~2 KB grinded-hash signatures</h3>
+              <p>
+                Separating <code>Hashgrind</code> by six months avoids premature multi-kilobyte witness bloat while <code>SLINKS</code> (stateless ~2 KB <code>SPHINCS+</code>) and <code>SPRINGS</code> (stateful <code>SHRINCS</code> + stateless fallback) complete peer review and formalization—then activate via <code>OP_SUCCESSx</code> (<code>0xEB</code>–<code>0xFE</code>) under the exact same <code>P2ST</code> addresses.
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="parameters">
+      <div class="container">
+        <div class="section-head">
+          <h2>Bundled specifications &amp; network parameters</h2>
+          <p class="section-intro">
+            Normative scope and per-network <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0008.mediawiki" rel="noopener noreferrer"><code>BIP-8</code></a> configuration from <a href="https://github.com/BP-WG/bips/blob/golditree/bip-golditree.md" rel="noopener noreferrer"><code>BIP-Golditree</code></a>:
+          </p>
+        </div>
+
+        <div class="table-wrap mb-2">
+          <table aria-label="Golditree bundled specifications">
+            <thead>
+              <tr>
+                <th scope="col">Specification</th>
+                <th scope="col">Layer</th>
+                <th scope="col">Activation</th>
+                <th scope="col">Rules Enforced / Standard Scope</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><a href="https://github.com/BP-WG/bips/blob/golditree/bip-0054.md" rel="noopener noreferrer"><code>BIP-54</code></a></td>
+                <td>Consensus</td>
+                <td><span class="badge badge-ok">Atomic at H_act</span></td>
+                <td>Difficulty-boundary timestamps (<code>N mod 2016 == 0</code> and <code>2015</code>); max <code>2,500</code> legacy/P2SH sigops per non-coinbase tx; reject <code>64</code>-byte base-serialized txs; coinbase <code>nLockTime = N − 1</code> and <code>nSequence != 0xFFFFFFFF</code> (retires <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0030.mediawiki" rel="noopener noreferrer"><code>BIP-30</code></a>).</td>
+              </tr>
+              <tr>
+                <td><a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2st.md" rel="noopener noreferrer"><code>BIP-P2ST</code></a></td>
+                <td>Consensus</td>
+                <td><span class="badge badge-ok">Atomic at H_act</span></td>
+                <td>Native SegWit v2 <code>OP_2 OP_PUSHBYTES_32 &lt;STHash&gt;</code>: witness length <code>≥ 2</code>, <code>script ≤ 10,000</code> B, remaining stack items <code>≤ 520</code> B checked before decoding, <code>merkle_path ≤ 2,048</code> B (<code>64</code> levels), tagged <code>ScriptLeaf</code> / <code>ScriptBranch</code> root check.</td>
+              </tr>
+              <tr>
+                <td><a href="https://github.com/BP-WG/bips/blob/golditree/bip-leafscript.md" rel="noopener noreferrer"><code>BIP-LeafScript</code></a></td>
+                <td>Consensus</td>
+                <td><span class="badge badge-ok">Atomic at H_act</span></td>
+                <td><a href="https://github.com/BP-WG/bips/blob/golditree/bip-0342.mediawiki" rel="noopener noreferrer"><code>BIP-342</code></a> semantics without annex or leaf version, <code>1,000</code> stack+altstack cap, <code>LeafSigMsg</code>, per-input sigops budget <code>50 + w_len</code> (<code>50</code> per <code>secp256k1</code>, <code>100</code> per <code>Decaf448</code>), and <code>0xE8</code>–<code>0xEA</code> as <code>OP_CHECK448SIG*</code>.</td>
+              </tr>
+              <tr>
+                <td><a href="https://github.com/BP-WG/bips/blob/golditree/bip-schnorr448sf.md" rel="noopener noreferrer"><code>BIP-Schnorr448SF</code></a></td>
+                <td>Consensus</td>
+                <td><span class="badge badge-ok">Atomic at H_act</span></td>
+                <td>Canonical 56-byte <code>Decaf448</code> public key and 112-byte Schnorr signature verification invoked by <code>OP_CHECK448SIG</code>, <code>OP_CHECK448SIGVERIFY</code>, and <code>OP_CHECK448SIGADD</code>.</td>
+              </tr>
+              <tr>
+                <td><a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2staddr.md" rel="noopener noreferrer"><code>BIP-P2STAddr</code></a></td>
+                <td>Wallets / Apps</td>
+                <td><span class="badge badge-info">Non-consensus</span></td>
+                <td>Human-readable <code>bc:</code> Baid64 address encoding for SegWit v2 <code>P2ST</code> outputs (enabled in wallets once mainnet reaches <code>ACTIVE</code>).</td>
+              </tr>
+              <tr>
+                <td><a href="https://github.com/BP-WG/bips/blob/golditree/bip-schnorr448util.md" rel="noopener noreferrer"><code>BIP-Schnorr448Util</code></a></td>
+                <td>Wallets / Signers</td>
+                <td><span class="badge badge-info">Non-consensus</span></td>
+                <td>Unbiased 56-byte secret scalar derivation, hedged deterministic nonce expansion, fault-resistant self-verification, and multiparty signing utilities.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-wrap">
+          <table aria-label="BIP-Golditree deployment parameters across networks">
+            <thead>
+              <tr>
+                <th scope="col">Parameter</th>
+                <th scope="col" class="col-highlight">Mainnet</th>
+                <th scope="col">Testnet4 (<a href="https://github.com/BP-WG/bips/blob/golditree/bip-0094.mediawiki" rel="noopener noreferrer"><code>BIP-94</code></a>)</th>
+                <th scope="col">Signet (<a href="https://github.com/BP-WG/bips/blob/golditree/bip-0325.mediawiki" rel="noopener noreferrer"><code>BIP-325</code></a>)</th>
+                <th scope="col">Regtest</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong><code>name</code> / GBT rule</strong></td>
+                <td class="col-highlight"><code>"golditree"</code> / <code>"!golditree"</code></td>
+                <td><code>"golditree"</code> / <code>"!golditree"</code></td>
+                <td><code>"golditree"</code> / <code>"!golditree"</code></td>
+                <td><code>"golditree"</code> / <code>"!golditree"</code></td>
+              </tr>
+              <tr>
+                <td><strong><code>nVersion</code> bit</strong></td>
+                <td class="col-highlight"><strong><code>3</code> (<code>0x00000008</code>)</strong></td>
+                <td><code>3</code> (<code>0x00000008</code>)</td>
+                <td><code>3</code> (<code>0x00000008</code>)</td>
+                <td><code>3</code> (<code>0x00000008</code>)</td>
+              </tr>
+              <tr>
+                <td><strong>Retarget window <code>W</code></strong></td>
+                <td class="col-highlight"><code>2,016</code> blocks</td>
+                <td><code>2,016</code> blocks</td>
+                <td><code>2,016</code> blocks</td>
+                <td><code>144</code> blocks</td>
+              </tr>
+              <tr>
+                <td><strong><code>threshold</code></strong></td>
+                <td class="col-highlight"><strong><code>1,916</code> (<code>≥ 95%</code>)</strong></td>
+                <td><code>1,512</code> (<code>75%</code>)</td>
+                <td><code>1,512</code> (<code>75%</code>) or <code>ALWAYS_ACTIVE</code></td>
+                <td><code>108</code> (<code>75%</code>) or <code>ALWAYS_ACTIVE</code></td>
+              </tr>
+              <tr>
+                <td><strong><code>startheight</code></strong></td>
+                <td class="col-highlight"><code>H_start</code> (multiple of <code>2,016</code>)</td>
+                <td><code>H_start,t4</code> (multiple of <code>2,016</code>)</td>
+                <td>Configurable / <code>ALWAYS_ACTIVE</code></td>
+                <td>Configurable / <code>ALWAYS_ACTIVE</code></td>
+              </tr>
+              <tr>
+                <td><strong><code>timeoutheight</code></strong></td>
+                <td class="col-highlight"><code>H_start + 26,208</code> (13 periods)</td>
+                <td><code>H_start,t4 + 26,208</code> (13 periods)</td>
+                <td>Configurable</td>
+                <td>Configurable</td>
+              </tr>
+              <tr>
+                <td><strong><code>minimum_activation_height</code></strong></td>
+                <td class="col-highlight"><strong><code>H_start + 52,416</code> (26 periods)</strong></td>
+                <td><code>0</code> (1 period after lock-in)</td>
+                <td>Configurable</td>
+                <td><code>0</code></td>
+              </tr>
+              <tr>
+                <td><strong><code>lockinontimeout</code></strong></td>
+                <td class="col-highlight"><span class="badge badge-ok">false</span></td>
+                <td><span class="badge badge-ok">false</span></td>
+                <td><span class="badge badge-ok">false</span></td>
+                <td><span class="badge badge-ok">false</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="accordion-list mt-2">
+          <details class="terminal-details">
+            <summary>Algorithm A — Normative BIP-Golditree deployment state machine (Knuth pseudocode)</summary>
+            <div class="details-content">
+              <p class="mb-1">
+                Block header <code>nVersion</code> signals Golditree iff <code>(nVersion &amp; 0xE0000000) == 0x20000000</code> and <code>(nVersion &amp; 0x00000008) != 0</code> (<a href="https://github.com/BP-WG/bips/blob/golditree/bip-0320.mediawiki" rel="noopener noreferrer"><code>BIP-320</code></a> ASICBoost bits <code>13</code>–<code>28</code> are unaffected; unknown-upgrade warnings mask with <code>0xE0001FFF</code>):
+              </p>
+<pre><code>Algorithm A (Golditree Deployment State). Given a block B at height h,
+retarget window W (2016 on mainnet), bit = 3, threshold (1916 on mainnet),
+startheight, timeoutheight = startheight + 13 * W, and
+minimum_activation_height = timeoutheight + 13 * W on mainnet.
+
+A1. [Genesis and period alignment.]
+    If h = 0, return DEFINED;
+    If h mod W =/= 0, return State(parent(B)).
+
+A2. [Fetch prior period state.]
+    Set P &lt;- ancestor(B, h - W),
+    Set prev &lt;- State(P);
+    If prev in {ACTIVE, FAILED}, return prev.
+
+A3. [DEFINED -&gt; STARTED transition.]
+    If prev = DEFINED:
+        If h &gt;= startheight, return STARTED;
+        Return DEFINED.
+
+A4. [STARTED -&gt; LOCKED_IN or FAILED transition.]
+    If prev = STARTED:
+        Set count &lt;- 0, Set X &lt;- B;
+        Repeat W times:
+            Set X &lt;- parent(X);
+            If (X.nVersion AND 0xE0000000) = 0x20000000
+               and (X.nVersion AND (1 &lt;&lt; bit)) =/= 0,
+                Set count &lt;- count + 1;
+        If count &gt;= threshold, return LOCKED_IN;
+        If h &gt;= timeoutheight, return FAILED;
+        Return STARTED.
+
+A5. [LOCKED_IN -&gt; ACTIVE transition.]
+    If h &gt;= minimum_activation_height, return ACTIVE;
+    Return LOCKED_IN.</code></pre>
+            </div>
+          </details>
+
+          <details class="terminal-details">
+            <summary>Algorithm G — Atomic block validation &amp; cross-specification interactions</summary>
+            <div class="details-content">
+              <p class="mb-1">
+                Once <code>State(B) == ACTIVE</code> at height <code>N ≥ H_act</code> (where <code>H_act mod 2016 == 0</code>), every consensus rule activates in a single pass:
+              </p>
+<pre><code>Algorithm G (Golditree Block Validation). Given candidate block B at N &gt;= 1
+(having already passed pre-Golditree Bitcoin consensus rules).
+
+G1. If State(B) =/= ACTIVE, return ACCEPT.
+G2. If N mod 2016 = 0 and timestamp(B) &lt; timestamp(parent(B)) - 7200, return FAIL;
+    If N mod 2016 = 2015 and timestamp(B) &lt; timestamp(ancestor(B, N - 2015)), return FAIL.
+G3. Let CB be the coinbase tx of B;
+    If CB.nLockTime =/= N - 1 or CB.vin[0].nSequence = 0xFFFFFFFF, return FAIL.
+G4. For each tx T in B:
+        If base_serialized_size(T) = 64, return FAIL;
+        If T =/= CB and legacy_sigops(T) &gt; 2500, return FAIL.
+G5. For each non-coinbase tx T in B and each input I spending OP_2 &lt;32B STHash&gt;:
+        Validate I's witness against STHash per BIP-P2ST;
+        Validate revealed leaf script per BIP-LeafScript + BIP-Schnorr448SF.
+G6. Return ACCEPT.</code></pre>
+              <p class="mt-1">
+                <strong>Key boundary invariants:</strong> Because <code>H_act mod 2016 == 0</code>, <code>BIP-54</code>’s timewarp check applies on the very first <code>ACTIVE</code> block against <code>H_act − 1</code>. <code>BIP-54</code>’s <code>2,500</code>-sigop limit and <code>LeafScript</code>’s <code>50 + w_len</code> per-input budget are completely independent, and standard 1-in-1-out <code>P2ST</code> spends serialize to <code>94</code> base bytes (well clear of the <code>64</code>-byte base-size ban).
+              </p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="milestones">
+      <div class="container">
+        <div class="section-head">
+          <h2>Ecosystem &amp; delivery milestones</h2>
+          <p class="section-intro">
+            Implementation progress across specifications, cryptographic libraries, node clients, testnets, wallets, hardware signers, and consensus stages:
+          </p>
+        </div>
+
+        <div class="table-wrap readiness-wrap">
+          <table class="readiness-table" aria-label="Golditree delivery and rollout milestones">
+            <thead>
+              <tr>
+                <th scope="col">Track</th>
+                <th scope="col" colspan="2">Deliverables</th>
+                <th scope="col">Status</th>
+                <th scope="col">Target / Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="readiness-row-done">
+                <th scope="row">BIPs</th>
+                <td>5&nbsp;consensus-level,<br>2&nbsp;application-level</td>
+                <td><a href="https://github.com/BP-WG/bips/blob/golditree/bip-golditree.md" rel="noopener noreferrer">BIP-Golditree</a>, <a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2st.md" rel="noopener noreferrer">BIP-P2ST</a>, <a href="https://github.com/BP-WG/bips/blob/golditree/bip-leafscript.md" rel="noopener noreferrer">BIP-LeafScript</a>, <a href="https://github.com/BP-WG/bips/blob/golditree/bip-schnorr448sf.md" rel="noopener noreferrer">BIP-Schnorr448SF</a>, <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0054.md" rel="noopener noreferrer">BIP-54</a>,<br><a href="https://github.com/BP-WG/bips/blob/golditree/bip-schnorr448util.md" rel="noopener noreferrer">BIP-Schnorr448Util</a>, <a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2staddr.md" rel="noopener noreferrer">BIP-P2STAddr</a></td>
+                <td><span class="readiness-pill readiness-submitted">Submitted to bitcoin-dev mail list</span></td>
+                <td class="readiness-milestone">Pending BIP repository PR</td>
+              </tr>
+              <tr class="readiness-row-done">
+                <th scope="row">Cryptography</th>
+                <td><span class="readiness-sub">Schnorr448 library</span></td>
+                <td>Zig, C, Rust, Swift, Kotlin, Python, JavaScript (<a href="https://github.com/BP-WG/schnorr448" rel="noopener noreferrer">BP-WG/schnorr448</a>)</td>
+                <td><span class="readiness-pill readiness-done">Completed, AI-audited</span></td>
+                <td class="readiness-milestone">Pending peer and additional AI reviews</td>
+              </tr>
+              <tr class="readiness-row-wip">
+                <th scope="row">Nodes</th>
+                <td><span class="readiness-sub">Activation clients</span></td>
+                <td>Roots, Core, LibreRelay, libbitcoin, rBitcoin (<code>"!golditree"</code> GBT + bit <code>3</code>)</td>
+                <td><span class="readiness-pill readiness-wip">In implementation</span></td>
+                <td class="readiness-eta">Expected by 18th Dec 2026</td>
+              </tr>
+              <tr class="readiness-row-wip">
+                <th scope="row">Testnet</th>
+                <td><span class="readiness-sub">“Golditree” &amp; Testnet4</span></td>
+                <td>Dedicated Golditree network, explorer, and 75%-threshold Testnet4 trial</td>
+                <td><span class="readiness-pill readiness-wip">In implementation</span></td>
+                <td class="readiness-eta">Expected by 20th Dec 2026</td>
+              </tr>
+              <tr class="readiness-row-wip">
+                <th scope="row">Wallets</th>
+                <td colspan="2">Electrum server, Mobile and Desktop clients (<code>bc:</code> Baid64 + <code>Decaf448</code>)</td>
+                <td><span class="readiness-pill readiness-wip">In implementation</span></td>
+                <td class="readiness-eta">Expected end of 2026</td>
+              </tr>
+              <tr class="readiness-row-wip">
+                <th scope="row">Hardware signers</th>
+                <td colspan="2">MyCitadel HW, potentially others (plus immediate <code>secp256k1</code> inside <code>P2ST</code>)</td>
+                <td><span class="readiness-pill readiness-wip">In implementation</span></td>
+                <td class="readiness-eta">Expected early 2027</td>
+              </tr>
+              <tr class="readiness-row-stage">
+                <th scope="row">Stage 1 Mainnet</th>
+                <td><span class="readiness-sub">BIP-Golditree MASF</span></td>
+                <td>6-month <code>BIP-8</code> signalling (<code>≥ 95%</code>) + ≥ 6-month <code>LOCKED_IN</code> window</td>
+                <td><span class="readiness-pill readiness-stage">Scheduled after client release</span></td>
+                <td class="readiness-milestone"><code>H_start</code> ~1 mo post-release; <code>H_act = H_start + 52,416</code></td>
+              </tr>
+              <tr class="readiness-row-stage">
+                <th scope="row">Stage 2 Mainnet</th>
+                <td><span class="readiness-sub">Hashgrind soft-fork</span></td>
+                <td><code>SLINKS</code> (~2 KB stateless) &amp; <code>SPRINGS</code> (stateful + fallback) opcodes</td>
+                <td><span class="readiness-pill readiness-stage">Research &amp; spec phase</span></td>
+                <td class="readiness-milestone">Target ~6 months after Golditree via <code>0xEB</code>–<code>0xFE</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="hashgrind-readiness">
+      <div class="container">
+        <div class="section-head">
+          <h2>Hashgrind readiness in P2ST</h2>
+          <p class="section-intro">
+            <a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2st.md" rel="noopener noreferrer"><code>BIP-P2ST</code></a> and <a href="https://github.com/BP-WG/bips/blob/golditree/bip-leafscript.md" rel="noopener noreferrer"><code>BIP-LeafScript</code></a> are designed so Stage 2 hash-based opcodes drop into existing SegWit v2 outputs:
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card card-accent-mint">
+            <h3>520-byte witness chunks</h3>
+            <p>
+              A ~2 KB <code>SLINKS</code> signature splits across four 520-byte witness stack items (within <code>LeafScript</code>’s 1,000-element stack limit and 10,000-byte script limit) or uses an <code>OP_SUCCESSx</code> mode switch without re-opening single-item size bypasses.
+            </p>
+          </article>
+
+          <article class="card card-accent-gold">
+            <h3>Hybrid Merkle leaves</h3>
+            <p>
+              Once <code>Hashgrind</code> activates, a single <code>P2ST</code> UTXO can keep a 112-byte <code>Decaf448</code> leaf for everyday spending and commit a ~2 KB <code>SLINKS</code> post-quantum recovery leaf in the same Merkle root at zero resting overhead.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <h2>FAQ</h2>
+        </div>
+
+        <div class="accordion-list">
+          <details class="terminal-details" open>
+            <summary>Does Golditree freeze, tax, or expire legacy or Taproot UTXOs?</summary>
+            <div class="details-content">
+              <p>
+                <strong>No.</strong> Golditree includes no quantum tripwires, burn heights, or penalties on legacy <code>1...</code>, SegWit <code>bc1q...</code>, or Taproot <code>bc1p...</code> outputs. Moving to SegWit v2 <code>P2ST</code> is voluntary.
+              </p>
+            </div>
+          </details>
+
+          <details class="terminal-details">
+            <summary>What happens if miner signalling does not reach 95% within 6 months?</summary>
+            <div class="details-content">
+              <p>
+                <a href="https://github.com/BP-WG/bips/blob/golditree/bip-golditree.md" rel="noopener noreferrer"><code>BIP-Golditree</code></a> sets <code>lockinontimeout = false</code> under <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0008.mediawiki" rel="noopener noreferrer"><code>BIP-8</code></a>: there is no <code>MUST_SIGNAL</code> phase, no invalidation of non-signalling blocks, and zero chain-split risk. If fewer than <code>1,916 / 2,016</code> blocks signal across all 13 retarget periods, the deployment transitions cleanly to <code>FAILED</code> at <code>timeoutheight</code>.
+              </p>
+            </div>
+          </details>
+
+          <details class="terminal-details">
+            <summary>Why is activation fixed at startheight + 52,416 instead of 1 period after lock-in?</summary>
+            <div class="details-content">
+              <p>
+                Setting <code>minimum_activation_height = timeoutheight + 26,208</code> (<code>startheight + 52,416</code>) achieves two goals using unmodified <code>BIP-8</code>: even a final-period lock-in (Period 13) still receives 13 full retarget periods (~6 months) of <code>LOCKED_IN</code> preparation, while every participant—nodes, mining pools, exchanges, wallets, and hardware signers—targets a single, known activation block height regardless of which period locked in.
+              </p>
+            </div>
+          </details>
+
+          <details class="terminal-details">
+            <summary>What must mining pools and getblocktemplate clients update before activation?</summary>
+            <div class="details-content">
+              <p>
+                Modern Bitcoin Core releases already satisfy <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0054.md" rel="noopener noreferrer"><code>BIP-54</code></a>’s difficulty-boundary timestamp rules (<code>29.0+</code>), <code>2,500</code>-sigop cap (<code>30.0+</code>), and <code>64</code>-byte base transaction ban (<code>0.16.1+</code>). Before <code>minimum_activation_height</code>, pools must ensure custom coinbase-construction software sets <code>coinbase.nLockTime = height − 1</code> and <code>coinbase.nSequence != 0xFFFFFFFF</code>, and that GBT consumers recognize the mandatory <code>"!golditree"</code> rule (<a href="https://github.com/BP-WG/bips/blob/golditree/bip-0009.mediawiki" rel="noopener noreferrer"><code>BIP-9</code></a>). Signalling on bit <code>3</code> (<code>0x20000008</code>) is fully compatible with <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0320.mediawiki" rel="noopener noreferrer"><code>BIP-320</code></a> ASICBoost version rolling (bits <code>13</code>–<code>28</code>).
+              </p>
+            </div>
+          </details>
+
+          <details class="terminal-details">
+            <summary>When is it safe for wallets to generate and fund mainnet P2ST (bc:) addresses?</summary>
+            <div class="details-content">
+              <p>
+                Only <strong>after</strong> Golditree reaches the <code>ACTIVE</code> state at <code>minimum_activation_height</code>. Prior to <code>ACTIVE</code>, SegWit v2 witness programs are anyone-can-spend under pre-Golditree consensus rules and non-standard for relay, so wallets must not fund mainnet <code>P2ST</code> outputs during <code>DEFINED</code>, <code>STARTED</code>, or <code>LOCKED_IN</code>.
+              </p>
+            </div>
+          </details>
+
+          <details class="terminal-details">
+            <summary>Does Golditree change Bitcoin’s 4 MB block weight limit or the 4:1 witness discount?</summary>
+            <div class="details-content">
+              <p>
+                <strong>No.</strong> <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0141.mediawiki" rel="noopener noreferrer"><code>BIP-141</code></a> transaction weight, block weight, and the 4:1 witness discount are unchanged. <a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2st.md" rel="noopener noreferrer"><code>BIP-P2ST</code></a> restores the pre-Taproot 10,000-byte witness script limit and 520-byte stack element limit unconditionally before script decoding.
+              </p>
+            </div>
+          </details>
+
+          <details class="terminal-details">
+            <summary>Why add Decaf448 first if Hashgrind follows six months later?</summary>
+            <div class="details-content">
+              <p>
+                Unspent <code>P2ST</code> outputs with un-reused addresses are already protected by 256-bit <code>SHA-256</code> (<code>STHash</code>) rather than elliptic curves—public keys are hidden until spend time. At broadcast time, <code>Decaf448</code> raises classical discrete-log security from ~128 bits to ~223 bits in 112 signature bytes, keeping MuSig2, FROST, and hardware wallets compact while ~2 KB <code>Hashgrind</code> opcodes complete review.
+              </p>
+            </div>
+          </details>
+
+          <details class="terminal-details">
+            <summary>What is the difference between SLINKS and SPRINGS?</summary>
+            <div class="details-content">
+              <p>
+                Both rely solely on hash-function assumptions. <strong>SLINKS</strong> is <em>stateless</em> (~2 KB <code>SPHINCS+</code> compressed via signer-side hash grinding), so any seed backup can sign without tracking state. <strong>SPRINGS</strong> uses <em>stateful</em> <code>SHRINCS</code> trees for smaller routine signatures with a stateless fallback to 2 KB <code>SLINKS</code> for safe backup recovery.
+              </p>
+            </div>
+          </details>
+
+          <details class="terminal-details">
+            <summary>Can existing hardware wallets use P2ST before adding Decaf448 firmware?</summary>
+            <div class="details-content">
+              <p>
+                Yes. <a href="https://github.com/BP-WG/bips/blob/golditree/bip-leafscript.md" rel="noopener noreferrer"><code>LeafScript</code></a> keeps <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0340.mediawiki" rel="noopener noreferrer"><code>BIP-340</code></a> <code>secp256k1</code> opcodes (<code>OP_CHECKSIG</code>, <code>OP_CHECKSIGADD</code>) alongside <code>OP_CHECK448SIG*</code>, so wallets can immediately lock <code>secp256k1</code> keys behind <code>STHash</code> or combine <code>Decaf448</code> and <code>secp256k1</code> signers in one tree.
+              </p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="footer-brand-row">
+            <img src="assets/img/golditree-logo.png" alt="Golditree" width="28" height="28">
+            <span>Golditree</span>
+          </div>
+          <p>
+            LNP/BP Labs, Institute of Distributed and Cognitive Systems, Switzerland.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Pages</h4>
+          <ul class="footer-links">
+            <li><a href="architecture.html">Architecture</a></li>
+            <li><a href="p2st.html">P2ST</a></li>
+            <li><a href="cryptography.html">Cryptography</a></li>
+            <li><a href="roadmap.html">Roadmap</a></li>
+            <li><a href="standards.html">BIPs</a></li>
+            <li><a href="sponsors.html">Sponsors</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Links</h4>
+          <ul class="footer-links">
+            <li><a href="https://github.com/BP-WG/bips/tree/golditree" rel="noopener noreferrer">BP-WG / bips</a></li>
+            <li><a href="https://github.com/BP-WG/schnorr448" rel="noopener noreferrer">BP-WG / schnorr448</a></li>
+            <li><a href="https://lnp-bp.org" rel="noopener noreferrer">LNP/BP Labs</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>© 2026 LNP/BP Labs, Institute of Distributed and Cognitive Systems, Switzerland. CC-BY-4.0.</div>
+        <div class="privacy-pill">No JavaScript · No cookies · No trackers</div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

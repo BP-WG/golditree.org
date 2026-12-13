@@ -1,0 +1,5 @@
+IBM Plex Mono typeface files in this directory (IBMPlexMono-Regular.otf,
+IBMPlexMono-Medium.otf, IBMPlexMono-Bold.otf) are copyright The IBM Plex
+Project Authors and licensed under the SIL Open Font License, Version 1.1
+(https://openfontlicense.org). Self-hosted locally to avoid third-party
+requests, cookies, or visitor tracking.

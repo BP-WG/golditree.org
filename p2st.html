@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>P2ST &amp; Baid64 Addresses — Golditree: The simplest, liberal and elegant Bitcoin cryptography hardening</title>
+  <meta name="description" content="Pay-to-Script-Tree (BIP-P2ST) SegWit v2 output and witness structure paired with the Baid64 URI address format (BIP-P2STAddr): visual comparison with Bech32m, string lengths, and scannable ISO-18004 QR codes.">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="canonical" href="https://golditree.org/p2st.html">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-mark" src="assets/img/golditree-logo.png" alt="Golditree" width="30" height="30">
+        <span>Golditree</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="index.html">Overview</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="p2st.html" aria-current="page">P2ST</a>
+        <a href="cryptography.html">Cryptography</a>
+        <a href="roadmap.html">Roadmap</a>
+        <a href="standards.html">BIPs</a>
+        <a href="sponsors.html">Sponsors</a>
+      </nav>
+
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav class="mobile-nav-panel" aria-label="Mobile navigation">
+          <a href="index.html">Overview</a>
+          <a href="architecture.html">Architecture</a>
+          <a href="p2st.html" aria-current="page">P2ST</a>
+          <a href="cryptography.html">Cryptography</a>
+          <a href="roadmap.html">Roadmap</a>
+          <a href="standards.html">BIPs</a>
+          <a href="sponsors.html">Sponsors</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <h1>P2ST &amp; Baid64 Addresses</h1>
+        <p>
+          SegWit v2 Pay-to-Script-Tree structure (<a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2st.md" rel="noopener noreferrer"><code>BIP-P2ST</code></a>) and compact, chunked <code>RFC-3986</code> URI addresses (<a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2staddr.md" rel="noopener noreferrer"><code>BIP-P2STAddr</code></a>).
+        </p>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         1. P2ST CONSENSUS STRUCTURE (BIP-P2ST)
+         =================================================================== -->
+    <section class="section" id="structure">
+      <div class="container">
+        <div class="section-head">
+          <h2>P2ST Structure (<a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2st.md" rel="noopener noreferrer">BIP-P2ST</a>)</h2>
+          <p class="section-intro">
+            <code>P2ST</code> locks SegWit v2 outputs to a 32-byte tagged <code>SHA-256</code> Merkle root—hiding public keys at rest while restoring pre-Taproot size limits and stripping Taproot’s unused annex and leaf version byte (<a href="architecture.html">Architecture →</a>).
+          </p>
+        </div>
+
+        <div class="construction-box">
+          <div class="p2st-subhead">On-chain output — <code>scriptPubKey</code> (34 bytes)</div>
+          <div class="spk-diagram mb-2" role="region" aria-label="P2ST scriptPubKey byte layout">
+            <div class="spk-field spk-field-op">
+              <div class="spk-byte">0x52 · 1 byte</div>
+              <div class="spk-name">OP_2</div>
+              <div class="spk-desc">SegWit version 2</div>
+            </div>
+            <div class="spk-field spk-field-push">
+              <div class="spk-byte">0x20 · 1 byte</div>
+              <div class="spk-name">OP_PUSHBYTES_32</div>
+              <div class="spk-desc">32-byte push opcode</div>
+            </div>
+            <div class="spk-field spk-field-root">
+              <div class="spk-byte">32 bytes · 256 bits</div>
+              <div class="spk-name">&lt;STHash&gt;</div>
+              <div class="spk-desc">Tagged SHA-256 Merkle root of script tree — no curve point exposed before spend</div>
+            </div>
+          </div>
+
+          <div class="p2st-subhead">Spending input — Witness stack <code>W</code> (<code>n &ge; 2</code>, top popped first)</div>
+          <div class="witness-diagram">
+            <div class="witness-row">
+              <div class="witness-label"><code>W[n &minus; 1]</code><br><code>script</code> (<code>S</code>)</div>
+              <div class="leafscript-frame">
+                <div class="leaf-mode-row">
+                  <span class="leaf-pill">BIP-LeafScript: BIP-340 secp256k1 · Decaf448 (0xE8..0xEA) · Future Hashgrind</span>
+                </div>
+              </div>
+              <div class="limit-callout">
+                <span class="limit-arrow" aria-hidden="true">&#9668;</span>
+                <span>&le; 10,000 bytes<br>(pre-decode)</span>
+              </div>
+            </div>
+
+            <div class="witness-row">
+              <div class="witness-label"><code>W[n &minus; 2]</code><br><code>merkle_path</code></div>
+              <div class="witness-bar">0..64 &times; 32-byte sibling hashes (0 B empty item for 1-leaf wallet; no control-block header)</div>
+              <div class="limit-callout">
+                <span class="limit-arrow" aria-hidden="true">&#9668;</span>
+                <span>&le; 2,048 bytes<br><code>l % 32 == 0</code></span>
+              </div>
+            </div>
+
+            <div class="witness-row">
+              <div class="witness-label"><code>W[0 .. n &minus; 3]</code><br>Script inputs</div>
+              <div class="witness-bar">Signatures (64/65 B or 112/113 B), public keys, and stack arguments (no 0x50 annex)</div>
+              <div class="limit-callout">
+                <span class="limit-arrow" aria-hidden="true">&#9668;</span>
+                <span>&le; 520 bytes<br>per item</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="merkle-pipeline">
+            <div class="merkle-step">
+              <div class="merkle-step-num">S1–S2 · Bounds</div>
+              <h4>Pop &amp; check sizes</h4>
+              <p>Pop <code>S</code> (&le;10,000 B) and <code>MP</code> (&le;2,048 B, <code>l % 32 == 0</code>); require every stack item &le;520 B.</p>
+            </div>
+            <div class="merkle-step">
+              <div class="merkle-step-num">S3–S4 · Leaf</div>
+              <h4><code>"ScriptLeaf"</code></h4>
+              <p>Split <code>MP</code> into 32 B siblings and compute <code>k = hash("ScriptLeaf", compactSize(S) || S)</code>.</p>
+            </div>
+            <div class="merkle-step">
+              <div class="merkle-step-num">S5 · Walk</div>
+              <h4><code>"ScriptBranch"</code></h4>
+              <p>Sort each <code>(k, sibling)</code> pair lexicographically and fold with <code>hash("ScriptBranch", &hellip;)</code>.</p>
+            </div>
+            <div class="merkle-step">
+              <div class="merkle-step-num">S6 · Execute</div>
+              <h4>Match <code>STHash</code></h4>
+              <p>Verify final <code>k == STHash</code>, then evaluate <code>S</code> under <a href="cryptography.html#leafscript"><code>BIP-LeafScript</code></a>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         2. BECH32M VS BAID64 SIDE-BY-SIDE (BIP-P2STADDR)
+         =================================================================== -->
+    <section class="section" id="baid64">
+      <div class="container">
+        <div class="section-head">
+          <h2>Address Format: Bech32m vs Baid64 (<a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2staddr.md" rel="noopener noreferrer">BIP-P2STAddr</a>)</h2>
+          <p class="section-intro">
+            For SegWit v2–v16 outputs, <a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2staddr.md" rel="noopener noreferrer"><code>BIP-P2STAddr</code></a> replaces <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0350.mediawiki" rel="noopener noreferrer"><code>BIP-350</code></a> Bech32m with <a href="https://github.com/UBIDECO/rust-baid64" rel="noopener noreferrer"><code>Baid64</code></a>—a compact <code>bc:</code> URI in unpadded Base64 with mandatory <code>8-7-7-7-7-7-7</code> visual chunking.
+          </p>
+        </div>
+
+        <!-- Side-by-side visual comparison for the exact same 32-byte STHash -->
+        <div class="addr-stage mb-2" role="region" aria-label="Side-by-side comparison of Bech32m and Baid64">
+          <div class="addr-stage-header">
+            <span class="pill-p2st">Same P2ST Output</span>
+            <span class="addr-stage-meta">
+              <code>scriptPubKey = 522056503ced&hellip;750e91</code> &middot; single-leaf <code>&lt;G_x&gt; OP_CHECKSIG</code> (<code>BIP-P2STAddr</code> Vector #4)
+            </span>
+          </div>
+
+          <div class="addr-compare-grid">
+            <!-- Left: Bech32m -->
+            <article class="addr-panel addr-panel-bech32">
+              <div class="addr-panel-top">
+                <span class="badge badge-bad">Bech32m (BIP-350)</span>
+                <span class="addr-count addr-count-coral">70 URI chars <span class="text-muted">(62 bare)</span></span>
+              </div>
+              <p class="addr-panel-desc">5 bits/char &middot; lowercase Base32 &middot; needs external <code>bitcoin:</code> wrapper</p>
+
+              <code class="addr-str-box addr-str-bech32"><span class="str-wrap">bitcoin:</span><span class="str-hrp">bc1</span><span class="str-ver">z</span><span class="str-wall">2egremf4hxxsdmgnsvwl6fjew7tf4uwttmm4xsh37wyvg5n4p6gs</span><span class="str-bch">huhvkm</span></code>
+
+              <div class="addr-ribbon" aria-label="Bech32m URI token breakdown">
+                <div class="tok tok-wrap">
+                  <span class="tok-val">bitcoin:</span>
+                  <span class="tok-cap">wrapper (8)</span>
+                </div>
+                <div class="tok tok-hrp">
+                  <span class="tok-val">bc</span>
+                  <span class="tok-cap">HRP</span>
+                </div>
+                <div class="tok tok-sep">
+                  <span class="tok-val">1</span>
+                  <span class="tok-cap">sep</span>
+                </div>
+                <div class="tok tok-ver">
+                  <span class="tok-val">z</span>
+                  <span class="tok-cap">v2 (5b)</span>
+                </div>
+                <div class="tok tok-wall">
+                  <span class="tok-val">2egremf4hxxsdmgnsvwl6fjew7tf4uwttmm4xsh37wyvg5n4p6gs</span>
+                  <span class="tok-cap">52 unchunked Base32 chars (+20% expansion; interior skipped by eye)</span>
+                </div>
+                <div class="tok tok-bch">
+                  <span class="tok-val">huhvkm</span>
+                  <span class="tok-cap">30b BCH (6)</span>
+                </div>
+              </div>
+
+              <div class="addr-meter-wrap">
+                <div class="len-meter" aria-hidden="true">
+                  <div class="len-bar len-bar-bech32"></div>
+                </div>
+                <div class="len-caption">
+                  <span>Bare <code>bc1z&hellip;</code> = 62 chars (not a URI)</span>
+                  <span>URI = 70 chars (100%)</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- Right: Baid64 -->
+            <article class="addr-panel addr-panel-baid64">
+              <div class="addr-panel-top">
+                <span class="badge badge-ok">Baid64 (BIP-P2STAddr)</span>
+                <span class="addr-count addr-count-mint">59 URI chars <span class="text-muted">(&minus;11 vs URI)</span></span>
+              </div>
+              <p class="addr-panel-desc">6 bits/char &middot; chunked Base64 &middot; native <code>bc:</code> URI &amp; 32-bit SHA-256</p>
+
+              <code class="addr-str-box addr-str-baid64"><span class="str-scheme">bc:</span><span class="str-ver">Al</span>ZQPO01<span class="str-sep">-</span>uY0G7RO<span class="str-sep">-</span>DHf0mWX<span class="str-sep">-</span>eWmvHLX<span class="str-sep">-</span>vdTQvHz<span class="str-sep">-</span>iMRSdQ6<span class="str-sep">-</span>Rsl<span class="str-ck">UA4A</span></code>
+
+              <div class="addr-ribbon addr-ribbon-baid64" aria-label="Baid64 canonical chunked URI breakdown">
+                <div class="tok tok-scheme">
+                  <span class="tok-val">bc:</span>
+                  <span class="tok-cap">HRI (3)</span>
+                </div>
+                <div class="tok tok-chunk tok-chunk-lead">
+                  <span class="tok-val"><span class="ch-ver">Al</span>ZQPO01</span>
+                  <span class="tok-cap">8: v2 + hash</span>
+                </div>
+                <span class="tok-hyphen" aria-hidden="true">-</span>
+                <div class="tok tok-chunk">
+                  <span class="tok-val">uY0G7RO</span>
+                  <span class="tok-cap">chunk 2 (7)</span>
+                </div>
+                <span class="tok-hyphen" aria-hidden="true">-</span>
+                <div class="tok tok-chunk">
+                  <span class="tok-val">DHf0mWX</span>
+                  <span class="tok-cap">chunk 3 (7)</span>
+                </div>
+                <span class="tok-hyphen" aria-hidden="true">-</span>
+                <div class="tok tok-chunk">
+                  <span class="tok-val">eWmvHLX</span>
+                  <span class="tok-cap">chunk 4 (7)</span>
+                </div>
+                <span class="tok-hyphen" aria-hidden="true">-</span>
+                <div class="tok tok-chunk">
+                  <span class="tok-val">vdTQvHz</span>
+                  <span class="tok-cap">chunk 5 (7)</span>
+                </div>
+                <span class="tok-hyphen" aria-hidden="true">-</span>
+                <div class="tok tok-chunk">
+                  <span class="tok-val">iMRSdQ6</span>
+                  <span class="tok-cap">chunk 6 (7)</span>
+                </div>
+                <span class="tok-hyphen" aria-hidden="true">-</span>
+                <div class="tok tok-chunk tok-chunk-tail">
+                  <span class="tok-val">Rsl<span class="ch-ck">UA4A</span></span>
+                  <span class="tok-cap">7: + 32b ck</span>
+                </div>
+              </div>
+
+              <div class="addr-meter-wrap">
+                <div class="len-meter" aria-hidden="true">
+                  <div class="len-bar len-bar-baid64">
+                    <span class="len-tick-unchunked" title="53 chars unchunked"></span>
+                  </div>
+                </div>
+                <div class="len-caption">
+                  <span>Unchunked = 53 chars (75.7%)</span>
+                  <span class="text-mint">Canonical URI = 59 chars (84.3%)</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Concise side-by-side specification table -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Property</th>
+                <th>Bech32m (<a href="https://github.com/BP-WG/bips/blob/golditree/bip-0350.mediawiki" rel="noopener noreferrer">BIP-350</a>)</th>
+                <th class="col-highlight">Baid64 (<a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2staddr.md" rel="noopener noreferrer">BIP-P2STAddr</a>)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Alphabet &amp; density</strong></td>
+                <td>32 lowercase chars (5 bits/char, +20% length)</td>
+                <td class="col-highlight"><strong>64 chars: <code>A-Z</code>, <code>a-z</code>, <code>0-9</code>, <code>_</code>, <code>~</code> (6 bits/char, unpadded)</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Visual anti-poisoning</strong></td>
+                <td><span class="badge badge-bad">None (62-char unbroken string)</span></td>
+                <td class="col-highlight"><span class="badge badge-ok">Mandatory <code>8-7-7-7-7-7-7</code> chunks (<code>-</code> outside alphabet)</span></td>
+              </tr>
+              <tr>
+                <td><strong>Mainnet length (32 B)</strong></td>
+                <td>62 chars bare / <strong>70 chars URI</strong></td>
+                <td class="col-highlight"><strong>59 chars canonical URI</strong> / 53 chars unchunked</td>
+              </tr>
+              <tr>
+                <td><strong>Native <code>RFC-3986</code> URI</strong></td>
+                <td><span class="badge badge-bad">No (requires <code>bitcoin:</code> wrapper)</span></td>
+                <td class="col-highlight"><span class="badge badge-ok">Yes (<code>bc:&hellip;?amount=&hellip;</code> directly)</span></td>
+              </tr>
+              <tr>
+                <td><strong>Network prefixes</strong></td>
+                <td><code>bc1</code>, overloaded <code>tb1</code>, <code>bcrt1</code></td>
+                <td class="col-highlight"><code>bc:</code>, <code>bc+test:</code>, <code>bc+signet:</code>, <code>bc+regtest:</code>, <code>bc+&lt;name&gt;:</code></td>
+              </tr>
+              <tr>
+                <td><strong>Checksum</strong></td>
+                <td>30-bit BCH polymod (<code>2<sup>&minus;30</sup></code>)</td>
+                <td class="col-highlight"><strong>32-bit <code>SHA256(SHA256(hri) || payload)[0:4]</code></strong> (<code>2<sup>&minus;32</sup></code>)</td>
+              </tr>
+              <tr>
+                <td><strong>URI query &amp; CLI safety</strong></td>
+                <td>Dual case (lowercase display vs uppercase QR)</td>
+                <td class="col-highlight"><span class="badge badge-ok">Verbatim case; zero <code>%</code>-escaping; safe unquoted in POSIX</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         3. SCANNABLE QR CODE COMPARISON
+         =================================================================== -->
+    <section class="section" id="comparison">
+      <div class="container">
+        <div class="section-head">
+          <h2>QR Code Comparison</h2>
+          <p class="section-intro">
+            Scannable <code>ISO-18004</code> QR symbols for the same 32-byte <code>P2ST</code> output rendered at uniform module pitch—canonical <code>bc:</code> matches uppercase <code>BITCOIN:BC1Z&hellip;</code> (<code>V4</code> at <code>EC-M</code>) without case conversion and shrinks <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0321.mediawiki" rel="noopener noreferrer"><code>BIP-321</code></a> payment requests from <code>V6</code> to <code>V5</code>.
+          </p>
+        </div>
+
+        <div class="css-tabs qr-tabs mb-2">
+          <input class="tab-radio" type="radio" name="qr-mode" id="qr-tab-1" checked>
+          <label class="tab-label" for="qr-tab-1">Standalone URI (EC-M)</label>
+
+          <input class="tab-radio" type="radio" name="qr-mode" id="qr-tab-2">
+          <label class="tab-label" for="qr-tab-2">BIP-321 Payment Request (EC-M)</label>
+
+          <input class="tab-radio" type="radio" name="qr-mode" id="qr-tab-3">
+          <label class="tab-label" for="qr-tab-3">Bare vs Unchunked (EC-L)</label>
+
+          <!-- Panel 1: Standalone URI at EC-M -->
+          <div class="tab-panel" id="qr-panel-1">
+            <div class="qr-grid-3">
+              <article class="qr-card">
+                <div class="qr-card-head">
+                  <h4>Bech32m URI (Uppercase)</h4>
+                  <span class="badge badge-info">V4 &middot; 33&times;33</span>
+                </div>
+                <div class="qr-well">
+                  <img class="qr-img qr-v4" src="assets/img/qr-bech32m-uri-upper-m.svg" alt="Scannable QR V4-M for uppercase BITCOIN:BC1Z URI" width="180" height="180">
+                </div>
+                <div class="qr-stats">
+                  <span><strong>Alphanumeric</strong></span>
+                  <span>70 chars &middot; 1,089 modules</span>
+                </div>
+                <p class="qr-note">Requires uppercasing canonical lowercase text solely for QR encoding.</p>
+              </article>
+
+              <article class="qr-card qr-card-warn">
+                <div class="qr-card-head">
+                  <h4>Bech32m URI (Lowercase)</h4>
+                  <span class="badge badge-bad">V5 &middot; 37&times;37</span>
+                </div>
+                <div class="qr-well">
+                  <img class="qr-img qr-v5" src="assets/img/qr-bech32m-uri-lower-m.svg" alt="Scannable QR V5-M for lowercase bitcoin:bc1z URI" width="198" height="198">
+                </div>
+                <div class="qr-stats">
+                  <span><strong>Byte mode</strong></span>
+                  <span>70 bytes &middot; 1,369 modules (+25.7%)</span>
+                </div>
+                <p class="qr-note">Encoding displayed lowercase text as-is drops out of Alphanumeric mode.</p>
+              </article>
+
+              <article class="qr-card qr-card-best">
+                <div class="qr-card-head">
+                  <h4>Baid64 URI (Canonical)</h4>
+                  <span class="badge badge-ok">V4 &middot; 33&times;33</span>
+                </div>
+                <div class="qr-well">
+                  <img class="qr-img qr-v4" src="assets/img/qr-baid64-chunked-m.svg" alt="Scannable QR V4-M for canonical chunked Baid64 bc: URI" width="180" height="180">
+                </div>
+                <div class="qr-stats">
+                  <span><strong>Byte mode (verbatim)</strong></span>
+                  <span>59 bytes &middot; 1,089 modules</span>
+                </div>
+                <p class="qr-note">Encoded verbatim with exact case preservation—matches uppercase Bech32m URI.</p>
+              </article>
+            </div>
+          </div>
+
+          <!-- Panel 2: BIP-321 Payment Request -->
+          <div class="tab-panel" id="qr-panel-2">
+            <div class="qr-grid-2">
+              <article class="qr-card qr-card-warn">
+                <div class="qr-card-head">
+                  <h4>Bech32m + <code>?amount=0.25&amp;label=Alice</code></h4>
+                  <span class="badge badge-bad">V6 &middot; 41&times;41</span>
+                </div>
+                <div class="qr-well">
+                  <img class="qr-img qr-v6" src="assets/img/qr-bech32m-pay-m.svg" alt="Scannable QR V6-M for Bech32m BIP-321 payment URI" width="216" height="216">
+                </div>
+                <div class="qr-stats">
+                  <span><strong>Byte mode</strong> (forced by <code>?=&amp;</code>)</span>
+                  <span>94 bytes &middot; 1,681 modules</span>
+                </div>
+                <p class="qr-note">Query delimiters and mixed-case labels exceed Version 5’s 86-codeword capacity.</p>
+              </article>
+
+              <article class="qr-card qr-card-best">
+                <div class="qr-card-head">
+                  <h4>Baid64 + <code>?amount=0.25&amp;label=Alice</code></h4>
+                  <span class="badge badge-ok">V5 &middot; 37&times;37 (&minus;18.6%)</span>
+                </div>
+                <div class="qr-well">
+                  <img class="qr-img qr-v5" src="assets/img/qr-baid64-pay-m.svg" alt="Scannable QR V5-M for Baid64 BIP-321 payment URI" width="198" height="198">
+                </div>
+                <div class="qr-stats">
+                  <span><strong>Byte mode (verbatim)</strong></span>
+                  <span>83 bytes &middot; 1,369 modules</span>
+                </div>
+                <p class="qr-note">Appends query parameters directly to <code>bc:</code>, fitting cleanly inside Version 5.</p>
+              </article>
+            </div>
+          </div>
+
+          <!-- Panel 3: Bare vs Unchunked -->
+          <div class="tab-panel" id="qr-panel-3">
+            <div class="qr-grid-2">
+              <article class="qr-card">
+                <div class="qr-card-head">
+                  <h4>Bech32m Bare (Uppercase)</h4>
+                  <span class="badge badge-warn">V3 &middot; 29&times;29 (EC-L)</span>
+                </div>
+                <div class="qr-well">
+                  <img class="qr-img qr-v3" src="assets/img/qr-bech32m-bare-l.svg" alt="Scannable QR V3-L for bare uppercase BC1Z string" width="163" height="163">
+                </div>
+                <div class="qr-stats">
+                  <span><strong>Alphanumeric</strong></span>
+                  <span>62 chars &middot; not a URI</span>
+                </div>
+                <p class="qr-note">Omits the <code>bitcoin:</code> scheme, preventing standard OS URI routing.</p>
+              </article>
+
+              <article class="qr-card qr-card-best">
+                <div class="qr-card-head">
+                  <h4>Baid64 Unchunked URI</h4>
+                  <span class="badge badge-ok">V3 &middot; 29&times;29 (EC-L)</span>
+                </div>
+                <div class="qr-well">
+                  <img class="qr-img qr-v3" src="assets/img/qr-baid64-unchunked-l.svg" alt="Scannable QR V3-L for unchunked Baid64 bc: URI" width="163" height="163">
+                </div>
+                <div class="qr-stats">
+                  <span><strong>Byte mode (verbatim)</strong></span>
+                  <span>53 bytes &middot; valid <code>bc:</code> URI</span>
+                </div>
+                <p class="qr-note">Matches uppercase <code>BITCOIN:BC1Z&hellip;</code> across all 4 EC levels (<code>V3</code>–<code>V6</code>).</p>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>QR Payload (32-byte <code>STHash</code>)</th>
+                <th>Length</th>
+                <th>QR Mode</th>
+                <th>EC-L (7%)</th>
+                <th class="col-highlight">EC-M (15%)</th>
+                <th>EC-Q (25%)</th>
+                <th>EC-H (30%)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>BITCOIN:BC1Z&hellip;</code> (Bech32m URI, uppercase)</td>
+                <td>70 chars</td>
+                <td>Alphanumeric</td>
+                <td>V3 (29&times;29)</td>
+                <td class="col-highlight"><strong>V4 (33&times;33)</strong></td>
+                <td><strong>V5 (37&times;37)</strong></td>
+                <td>V6 (41&times;41)</td>
+              </tr>
+              <tr>
+                <td><code>bitcoin:bc1z&hellip;</code> (Bech32m URI, lowercase)</td>
+                <td>70 bytes</td>
+                <td>Byte</td>
+                <td>V4 (33&times;33)</td>
+                <td class="col-highlight"><span class="badge badge-bad">V5 (37&times;37)</span></td>
+                <td><span class="badge badge-bad">V6 (41&times;41)</span></td>
+                <td><span class="badge badge-bad">V8 (49&times;49)</span></td>
+              </tr>
+              <tr>
+                <td><strong><code>bc:&hellip;</code> (Baid64 canonical chunked)</strong></td>
+                <td><strong>59 bytes</strong></td>
+                <td><strong>Byte</strong></td>
+                <td>V4 (33&times;33)</td>
+                <td class="col-highlight"><span class="badge badge-ok">V4 (33&times;33)</span></td>
+                <td><span class="badge badge-ok">V5 (37&times;37)</span></td>
+                <td>V7 (45&times;45)</td>
+              </tr>
+              <tr>
+                <td><code>bc:&hellip;</code> (Baid64 unchunked)</td>
+                <td>53 bytes</td>
+                <td>Byte</td>
+                <td><span class="badge badge-ok">V3 (29&times;29)</span></td>
+                <td class="col-highlight"><span class="badge badge-ok">V4 (33&times;33)</span></td>
+                <td><span class="badge badge-ok">V5 (37&times;37)</span></td>
+                <td><span class="badge badge-ok">V6 (41&times;41)</span></td>
+              </tr>
+              <tr>
+                <td><strong><code>bc:&hellip;?amount=0.25&amp;label=Alice</code> vs <code>bitcoin:bc1z&hellip;</code></strong></td>
+                <td><strong>83 vs 94 B</strong></td>
+                <td><strong>Byte</strong></td>
+                <td><span class="badge badge-ok">V4</span> vs V5</td>
+                <td class="col-highlight"><span class="badge badge-ok">V5</span> vs <span class="badge badge-bad">V6</span></td>
+                <td><span class="badge badge-ok">V6</span> vs V7</td>
+                <td><span class="badge badge-ok">V8</span> vs V9</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="footer-brand-row">
+            <img src="assets/img/golditree-logo.png" alt="Golditree" width="28" height="28">
+            <span>Golditree</span>
+          </div>
+          <p>
+            LNP/BP Labs, Institute of Distributed and Cognitive Systems, Switzerland.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Pages</h4>
+          <ul class="footer-links">
+            <li><a href="architecture.html">Architecture</a></li>
+            <li><a href="p2st.html">P2ST</a></li>
+            <li><a href="cryptography.html">Cryptography</a></li>
+            <li><a href="roadmap.html">Roadmap</a></li>
+            <li><a href="standards.html">BIPs</a></li>
+            <li><a href="sponsors.html">Sponsors</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Links</h4>
+          <ul class="footer-links">
+            <li><a href="https://github.com/BP-WG/bips/tree/golditree" rel="noopener noreferrer">BP-WG / bips</a></li>
+            <li><a href="https://github.com/BP-WG/schnorr448" rel="noopener noreferrer">BP-WG / schnorr448</a></li>
+            <li><a href="https://github.com/UBIDECO/rust-baid64" rel="noopener noreferrer">UBIDECO / rust-baid64</a></li>
+            <li><a href="https://lnp-bp.org" rel="noopener noreferrer">LNP/BP Labs</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>© 2026 LNP/BP Labs, Institute of Distributed and Cognitive Systems, Switzerland. CC-BY-4.0.</div>
+        <div class="privacy-pill">No JavaScript · No cookies · No trackers</div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

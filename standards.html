@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>BIP Specifications — Golditree: The simplest, liberal and elegant Bitcoin cryptography hardening</title>
+  <meta name="description" content="Complete index of the Golditree Bitcoin Improvement Proposals: BIP-Golditree, BIP-P2ST, BIP-LeafScript, BIP-Schnorr448SF, BIP-Schnorr448Util, BIP-P2STAddr, BIP-54, domain tags, and reference implementations.">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="canonical" href="https://golditree.org/standards.html">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-mark" src="assets/img/golditree-logo.png" alt="Golditree" width="30" height="30">
+        <span>Golditree</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="index.html">Overview</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="p2st.html">P2ST</a>
+        <a href="cryptography.html">Cryptography</a>
+        <a href="roadmap.html">Roadmap</a>
+        <a href="standards.html" aria-current="page">BIPs</a>
+        <a href="sponsors.html">Sponsors</a>
+      </nav>
+
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav class="mobile-nav-panel" aria-label="Mobile navigation">
+          <a href="index.html">Overview</a>
+          <a href="architecture.html">Architecture</a>
+          <a href="p2st.html">P2ST</a>
+          <a href="cryptography.html">Cryptography</a>
+          <a href="roadmap.html">Roadmap</a>
+          <a href="standards.html" aria-current="page">BIPs</a>
+          <a href="sponsors.html">Sponsors</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <h1>BIPs &amp; Reference Code</h1>
+        <p>
+          Modular consensus and wallet specifications published in the <code>golditree</code> branch of <a href="https://github.com/BP-WG/bips/tree/golditree" rel="noopener noreferrer"><code>BP-WG/bips</code></a>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Specifications</h2>
+        </div>
+
+        <div class="grid-2">
+          <article class="card card-accent-gold">
+            <h3>BIP-Golditree: Bundled Soft-Fork Activation</h3>
+            <div class="spec-meta">
+              <span><strong>File:</strong> <a href="https://github.com/BP-WG/bips/blob/golditree/bip-golditree.md" rel="noopener noreferrer"><code>bip-golditree.md</code></a></span>
+              <span><strong>Layer:</strong> Consensus (soft-fork)</span>
+              <span><strong>Requires:</strong> <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0008.mediawiki" rel="noopener noreferrer">8</a>, <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0054.md" rel="noopener noreferrer">54</a></span>
+            </div>
+            <p>
+              <strong>Author:</strong> Dr Maxim Orlovsky.<br>
+              Atomically activates <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0054.md" rel="noopener noreferrer"><code>BIP-54</code></a>, <a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2st.md" rel="noopener noreferrer"><code>BIP-P2ST</code></a>, <a href="https://github.com/BP-WG/bips/blob/golditree/bip-leafscript.md" rel="noopener noreferrer"><code>BIP-LeafScript</code></a>, and <a href="https://github.com/BP-WG/bips/blob/golditree/bip-schnorr448sf.md" rel="noopener noreferrer"><code>BIP-Schnorr448SF</code></a> via <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0008.mediawiki" rel="noopener noreferrer"><code>BIP-8</code></a> height-based version bits (<code>name = "golditree"</code>, <code>bit = 3</code>, <code>lockinontimeout = false</code>) with a 95% signalling threshold (<code>1,916 / 2,016</code>) over 6 months followed by a minimum 6-month <code>LOCKED_IN</code> grace period.
+            </p>
+            <p class="mt-1">
+              <a href="https://github.com/BP-WG/bips/blob/golditree/bip-golditree.md" rel="noopener noreferrer">bip-golditree.md →</a>
+            </p>
+          </article>
+
+          <article class="card card-accent-sky">
+            <h3>BIP-P2ST: Pay-to-Script Tree Outputs</h3>
+            <div class="spec-meta">
+              <span><strong>File:</strong> <a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2st.md" rel="noopener noreferrer"><code>bip-p2st.md</code></a></span>
+              <span><strong>Layer:</strong> Consensus (soft-fork)</span>
+              <span><strong>Replaces:</strong> <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0360.mediawiki" rel="noopener noreferrer">BIP-360</a></span>
+            </div>
+            <p>
+              <strong>Authors:</strong> Dr Maxim Orlovsky &amp; Giacomo Zucco.<br>
+              Defines SegWit v2 <code>OP_2 OP_PUSHBYTES_32 &lt;STHash&gt;</code> outputs, removes Taproot’s annex and leaf version byte, enforces the 10,000-byte script and 520-byte stack element limits prior to decoding, and verifies lexicographically ordered <code>ScriptLeaf</code> / <code>ScriptBranch</code> Merkle proofs up to 64 levels (2,048 bytes).
+            </p>
+            <p class="mt-1">
+              <a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2st.md" rel="noopener noreferrer">bip-p2st.md →</a>
+            </p>
+          </article>
+
+          <article class="card card-accent-coral">
+            <h3>BIP-LeafScript: P2ST Script Validation Rules</h3>
+            <div class="spec-meta">
+              <span><strong>File:</strong> <a href="https://github.com/BP-WG/bips/blob/golditree/bip-leafscript.md" rel="noopener noreferrer"><code>bip-leafscript.md</code></a></span>
+              <span><strong>Layer:</strong> Consensus (soft-fork)</span>
+              <span><strong>Requires:</strong> <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0340.mediawiki" rel="noopener noreferrer">340</a>, <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0341.mediawiki" rel="noopener noreferrer">341</a>, <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0342.mediawiki" rel="noopener noreferrer">342</a></span>
+            </div>
+            <p>
+              <strong>Author:</strong> Dr Maxim Orlovsky.<br>
+              Adapts <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0342.mediawiki" rel="noopener noreferrer"><code>BIP-342</code></a> Tapscript to <code>P2ST</code>, redefines <code>OP_SUCCESS232..234</code> (<code>0xE8</code>–<code>0xEA</code>) as <code>OP_CHECK448SIG</code>, <code>OP_CHECK448SIGVERIFY</code>, and <code>OP_CHECK448SIGADD</code>, reuses <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0341.mediawiki" rel="noopener noreferrer"><code>BIP-341</code></a> <code>SigMsg</code> caching with <code>scriptleaf_hash</code> and <code>key_version</code> (<code>0x00</code> / <code>0x01</code>), and enforces the <code>50</code> / <code>100</code> sigops budget.
+            </p>
+            <p class="mt-1">
+              <a href="https://github.com/BP-WG/bips/blob/golditree/bip-leafscript.md" rel="noopener noreferrer">bip-leafscript.md →</a>
+            </p>
+          </article>
+
+          <article class="card card-accent-mint">
+            <h3>BIP-Schnorr448SF: Schnorr Signatures for Decaf448</h3>
+            <div class="spec-meta">
+              <span><strong>File:</strong> <a href="https://github.com/BP-WG/bips/blob/golditree/bip-schnorr448sf.md" rel="noopener noreferrer"><code>bip-schnorr448sf.md</code></a></span>
+              <span><strong>Layer:</strong> Consensus (soft-fork)</span>
+              <span><strong>Group:</strong> RFC 9496 Decaf448</span>
+            </div>
+            <p>
+              <strong>Author:</strong> Dr Maxim Orlovsky.<br>
+              Specifies consensus verification (<code>Algorithm V</code>) and prime-order batch verification (<code>Algorithm B</code>) for 56-byte canonical <code>Decaf448</code> public keys and 112-byte Schnorr signatures using 112-byte counter-mode tagged <code>SHA-256</code> challenge expansion.
+            </p>
+            <p class="mt-1">
+              <a href="https://github.com/BP-WG/bips/blob/golditree/bip-schnorr448sf.md" rel="noopener noreferrer">bip-schnorr448sf.md →</a>
+            </p>
+          </article>
+
+          <article class="card card-accent-green">
+            <h3>BIP-Schnorr448Util: Keys &amp; Signing Utilities</h3>
+            <div class="spec-meta">
+              <span><strong>File:</strong> <a href="https://github.com/BP-WG/bips/blob/golditree/bip-schnorr448util.md" rel="noopener noreferrer"><code>bip-schnorr448util.md</code></a></span>
+              <span><strong>Layer:</strong> Applications / wallets</span>
+              <span><strong>License:</strong> CC-BY-4.0</span>
+            </div>
+            <p>
+              <strong>Author:</strong> Dr Maxim Orlovsky.<br>
+              Standardizes unbiased 56-byte secret scalar generation (no Ed448 bit clamping), bijective 56-byte public key derivation without parity negation, hedged deterministic nonce derivation, fault-resistant self-verification, memory zeroization, and multiparty signing rules.
+            </p>
+            <p class="mt-1">
+              <a href="https://github.com/BP-WG/bips/blob/golditree/bip-schnorr448util.md" rel="noopener noreferrer">bip-schnorr448util.md →</a>
+            </p>
+          </article>
+
+          <article class="card card-accent-sky">
+            <h3>BIP-P2STAddr: Baid64 Address Format for P2ST</h3>
+            <div class="spec-meta">
+              <span><strong>File:</strong> <a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2staddr.md" rel="noopener noreferrer"><code>bip-p2staddr.md</code></a></span>
+              <span><strong>Layer:</strong> Applications / wallets</span>
+              <span><strong>Format:</strong> Baid64 URI</span>
+            </div>
+            <p>
+              <strong>Author:</strong> Dr Maxim Orlovsky.<br>
+              Specifies compact <code>RFC-3986</code> URI addresses (<code>bc:</code>, <code>bc+test:</code>, <code>bc+signet:</code>, <code>bc+regtest:</code>) for <a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2st.md" rel="noopener noreferrer"><code>BIP-P2ST</code></a> and SegWit v2–16 outputs, replacing <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0350.mediawiki" rel="noopener noreferrer"><code>BIP-350</code></a> Bech32m with unpadded URI/shell-safe Base64 (<code>A-Z</code>, <code>a-z</code>, <code>0-9</code>, <code>_</code>, <code>~</code>), a 32-bit HRI-keyed <code>SHA-256</code> checksum, and <code>8-7-7-7-7-7-7</code> visual chunking.
+            </p>
+            <p class="mt-1">
+              <a href="p2st.html#baid64">Overview &amp; QR comparison →</a> &middot; <a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2staddr.md" rel="noopener noreferrer">bip-p2staddr.md →</a>
+            </p>
+          </article>
+        </div>
+
+        <div class="callout callout-mint mt-2">
+          <strong>BIP-54 (Consensus Cleanup):</strong> Authored by Antoine Poinsot and Matt Corallo (<code>CC0-1.0</code>), activated with Golditree to fix the timewarp bug, cap worst-case legacy sigops at 2,500, reject 64-byte stripped transactions, and retire <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0030.mediawiki" rel="noopener noreferrer">BIP-30</a> checks. <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0054.md" rel="noopener noreferrer">bip-0054.md →</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Tagged SHA-256 domains</h2>
+          <p class="section-intro">
+            All hashes use <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0340.mediawiki" rel="noopener noreferrer"><code>BIP-340</code></a> tagged SHA-256: <code>SHA256(SHA256(tag) || SHA256(tag) || x)</code>.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tag</th>
+                <th>Defined In</th>
+                <th>Layer</th>
+                <th>Output</th>
+                <th>Purpose</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>"ScriptLeaf"</code></td>
+                <td><a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2st.md" rel="noopener noreferrer"><code>BIP-P2ST</code></a></td>
+                <td>Consensus</td>
+                <td>32 bytes</td>
+                <td>Hashes <code>compactSize(S) || S</code> into <code>scriptleaf_hash</code></td>
+              </tr>
+              <tr>
+                <td><code>"ScriptBranch"</code></td>
+                <td><a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2st.md" rel="noopener noreferrer"><code>BIP-P2ST</code></a></td>
+                <td>Consensus</td>
+                <td>32 bytes</td>
+                <td>Hashes lexicographically sorted 32 B Merkle child pairs up to <code>STHash</code></td>
+              </tr>
+              <tr>
+                <td><code>"TapSighash"</code></td>
+                <td><a href="https://github.com/BP-WG/bips/blob/golditree/bip-leafscript.md" rel="noopener noreferrer"><code>BIP-LeafScript</code></a></td>
+                <td>Consensus</td>
+                <td>32 bytes</td>
+                <td>Computes <code>LeafSigMsg</code> with <code>spend_type = 0x02</code> and <code>key_version</code> (<code>0x00</code> or <code>0x01</code>)</td>
+              </tr>
+              <tr>
+                <td><code>"decaf448/schnorr/challenge"</code></td>
+                <td><a href="https://github.com/BP-WG/bips/blob/golditree/bip-schnorr448sf.md" rel="noopener noreferrer"><code>BIP-Schnorr448SF</code></a></td>
+                <td>Consensus</td>
+                <td>112 B mod ℓ</td>
+                <td>4-block counter-mode expansion over <code>r || pk || m</code> for challenge scalar <code>e</code></td>
+              </tr>
+              <tr>
+                <td><code>"decaf448/schnorr/aux"</code></td>
+                <td><a href="https://github.com/BP-WG/bips/blob/golditree/bip-schnorr448util.md" rel="noopener noreferrer"><code>BIP-Schnorr448Util</code></a></td>
+                <td>Wallet</td>
+                <td>56 bytes</td>
+                <td>2-block counter-mode expansion of 32 B auxiliary randomness XORed with <code>sk</code></td>
+              </tr>
+              <tr>
+                <td><code>"decaf448/schnorr/nonce"</code></td>
+                <td><a href="https://github.com/BP-WG/bips/blob/golditree/bip-schnorr448util.md" rel="noopener noreferrer"><code>BIP-Schnorr448Util</code></a></td>
+                <td>Wallet</td>
+                <td>112 B mod ℓ</td>
+                <td>4-block counter-mode expansion over <code>t || pk || m</code> for signing nonce <code>k</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Repositories</h2>
+        </div>
+
+        <div class="grid-3">
+          <article class="card card-accent-gold">
+            <h3>BP-WG / bips</h3>
+            <p>
+              Drafts of <a href="https://github.com/BP-WG/bips/blob/golditree/bip-golditree.md" rel="noopener noreferrer"><code>bip-golditree.md</code></a>, <a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2st.md" rel="noopener noreferrer"><code>bip-p2st.md</code></a>, <a href="https://github.com/BP-WG/bips/blob/golditree/bip-leafscript.md" rel="noopener noreferrer"><code>bip-leafscript.md</code></a>, <a href="https://github.com/BP-WG/bips/blob/golditree/bip-schnorr448sf.md" rel="noopener noreferrer"><code>bip-schnorr448sf.md</code></a>, <a href="https://github.com/BP-WG/bips/blob/golditree/bip-schnorr448util.md" rel="noopener noreferrer"><code>bip-schnorr448util.md</code></a>, and <a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2staddr.md" rel="noopener noreferrer"><code>bip-p2staddr.md</code></a> on branch <code>golditree</code>.
+            </p>
+            <p class="mt-1"><a href="https://github.com/BP-WG/bips/tree/golditree" rel="noopener noreferrer">github.com/BP-WG/bips →</a></p>
+          </article>
+
+          <article class="card card-accent-mint">
+            <h3>BP-WG / schnorr448</h3>
+            <p>
+              Reference implementation of <code>Decaf448</code> Schnorr key derivation, hedged signing, verification, Python conformance generator, and test vectors.
+            </p>
+            <p class="mt-1"><a href="https://github.com/BP-WG/schnorr448" rel="noopener noreferrer">github.com/BP-WG/schnorr448 →</a></p>
+          </article>
+
+          <article class="card card-accent-sky">
+            <h3>decaf448.zig</h3>
+            <p>
+              Systems implementation of the <code>RFC 9496</code> <code>decaf448</code> prime-order group over the Goldilocks field for embedded firmware and verifiers.
+            </p>
+            <p class="mt-1"><a href="https://github.com/cyphernet-labs/decaf448.zig" rel="noopener noreferrer">github.com/cyphernet-labs/decaf448.zig →</a></p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="footer-brand-row">
+            <img src="assets/img/golditree-logo.png" alt="Golditree" width="28" height="28">
+            <span>Golditree</span>
+          </div>
+          <p>
+            LNP/BP Labs, Institute of Distributed and Cognitive Systems, Switzerland.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Pages</h4>
+          <ul class="footer-links">
+            <li><a href="architecture.html">Architecture</a></li>
+            <li><a href="p2st.html">P2ST</a></li>
+            <li><a href="cryptography.html">Cryptography</a></li>
+            <li><a href="roadmap.html">Roadmap</a></li>
+            <li><a href="standards.html">BIPs</a></li>
+            <li><a href="sponsors.html">Sponsors</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Links</h4>
+          <ul class="footer-links">
+            <li><a href="https://github.com/BP-WG/bips/tree/golditree" rel="noopener noreferrer">BP-WG / bips</a></li>
+            <li><a href="https://github.com/BP-WG/schnorr448" rel="noopener noreferrer">BP-WG / schnorr448</a></li>
+            <li><a href="https://lnp-bp.org" rel="noopener noreferrer">LNP/BP Labs</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>© 2026 LNP/BP Labs, Institute of Distributed and Cognitive Systems, Switzerland. CC-BY-4.0.</div>
+        <div class="privacy-pill">No JavaScript · No cookies · No trackers</div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Decaf448 &amp; LeafScript — Golditree: The simplest, liberal and elegant Bitcoin cryptography hardening</title>
+  <meta name="description" content="Plain-English technical guide for Bitcoin power users to LeafScript (0xE8–0xEA opcodes), Decaf448 Goldilocks curves (RFC 9496), and Schnorr448 consensus verification and wallet signing.">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="canonical" href="https://golditree.org/cryptography.html">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-mark" src="assets/img/golditree-logo.png" alt="Golditree" width="30" height="30">
+        <span>Golditree</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="index.html">Overview</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="p2st.html">P2ST</a>
+        <a href="cryptography.html" aria-current="page">Cryptography</a>
+        <a href="roadmap.html">Roadmap</a>
+        <a href="standards.html">BIPs</a>
+        <a href="sponsors.html">Sponsors</a>
+      </nav>
+
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav class="mobile-nav-panel" aria-label="Mobile navigation">
+          <a href="index.html">Overview</a>
+          <a href="architecture.html">Architecture</a>
+          <a href="p2st.html">P2ST</a>
+          <a href="cryptography.html" aria-current="page">Cryptography</a>
+          <a href="roadmap.html">Roadmap</a>
+          <a href="standards.html">BIPs</a>
+          <a href="sponsors.html">Sponsors</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <h1>LeafScript &amp; Decaf448</h1>
+        <p>
+          448-bit Goldilocks Schnorr signatures (<code>RFC 9496</code>) and <code>0xE8</code>–<code>0xEA</code> script opcodes over Bitcoin’s tagged <code>SHA-256</code>.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="schnorr448">
+      <div class="container">
+        <div class="section-head">
+          <h2>Why Decaf448</h2>
+          <p class="section-intro">
+            <code>Decaf448</code> (<code>RFC 9496</code>) raises classical discrete-log security from ~128 bits to ~223 bits without NIST curve parameters, cofactor splits, or Y-parity negation.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <article class="card card-accent-gold">
+            <h3>Goldilocks prime</h3>
+            <p>
+              Mike Hamburg’s Goldilocks prime (<code>p = 2<sup>448</sup> − 2<sup>224</sup> − 1</code>) has no unexplained seed constants, runs efficiently on both 32-bit hardware signers and 64-bit full nodes due to its golden-ratio structure, and provides ~223-bit classical discrete-log security.
+            </p>
+          </article>
+
+          <article class="card card-accent-coral">
+            <h3>Prime-order group (cofactor 1)</h3>
+            <p>
+              Raw <code>Ed448</code> (<code>RFC 8032</code>) has <strong>cofactor 4</strong>: small-order torsion points make batched and single-signature verifiers disagree on edge cases, uses 57-byte encodings, and requires <code>SHAKE256</code>. <code>Decaf448</code> quotients out the cofactor into an exact prime-order group in <strong>56 canonical bytes</strong> over Bitcoin’s native <code>SHA-256</code>.
+            </p>
+          </article>
+
+          <article class="card card-accent-mint">
+            <h3>No Y-parity negation</h3>
+            <p>
+              In Taproot (<a href="https://github.com/BP-WG/bips/blob/golditree/bip-0340.mediawiki" rel="noopener noreferrer"><code>BIP-340</code></a>), squeezing keys into 32 x-only bytes forces wallets, <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0032.mediawiki" rel="noopener noreferrer"><code>BIP-32</code></a> tweaks, and MuSig2 signers to track even-Y parity and conditionally negate secret keys and nonces. In <code>Decaf448</code>, every secret scalar maps <strong>1-to-1</strong> to a unique 56-byte public key with no sign byte or parity negation.
+            </p>
+          </article>
+        </div>
+
+        <div class="table-wrap mt-2">
+          <table>
+            <thead>
+              <tr>
+                <th>Parameter</th>
+                <th><a href="https://github.com/BP-WG/bips/blob/golditree/bip-0340.mediawiki" rel="noopener noreferrer">BIP-340</a> Schnorr (<code>secp256k1</code>)</th>
+                <th>Raw Ed448 (<code>RFC 8032</code>)</th>
+                <th class="col-highlight"><a href="https://github.com/BP-WG/bips/blob/golditree/bip-schnorr448sf.md" rel="noopener noreferrer">BIP-Schnorr448SF</a> (<code>Decaf448</code>)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Classical ECDLP security</strong></td>
+                <td>~128-bit (<code>2<sup>128</sup></code> ops)</td>
+                <td>~223-bit (<code>2<sup>223</sup></code> ops)</td>
+                <td class="col-highlight"><strong>~223-bit (<code>2<sup>223</sup></code> ops)</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Group cofactor</strong></td>
+                <td>1 (prime order)</td>
+                <td><span class="badge badge-bad">4 (torsion split risk)</span></td>
+                <td class="col-highlight"><span class="badge badge-ok">1 (prime order ℓ ≈ 2<sup>446</sup>)</span></td>
+              </tr>
+              <tr>
+                <td><strong>Public key size</strong></td>
+                <td>32 bytes (x-only)</td>
+                <td>57 bytes</td>
+                <td class="col-highlight"><strong>56 bytes (canonical bijection)</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Signature size</strong></td>
+                <td>64 bytes (+1 B sighash opt.)</td>
+                <td>114 bytes</td>
+                <td class="col-highlight"><strong>112 bytes (+1 B sighash opt.)</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Parity / clamping</strong></td>
+                <td>Even-Y negation required</td>
+                <td>Bit-clamping breaks BIP-32</td>
+                <td class="col-highlight"><span class="badge badge-ok">None</span></td>
+              </tr>
+              <tr>
+                <td><strong>Hash function</strong></td>
+                <td>Tagged <code>SHA-256</code></td>
+                <td><span class="badge badge-warn">SHAKE256 (new primitive)</span></td>
+                <td class="col-highlight"><span class="badge badge-ok">Tagged <code>SHA-256</code> (112 B expand)</span></td>
+              </tr>
+              <tr>
+                <td><strong>Batch verification</strong></td>
+                <td>Exact</td>
+                <td><span class="badge badge-bad">Cofactor ambiguity</span></td>
+                <td class="col-highlight"><span class="badge badge-ok">Exact (error ≤ 1/ℓ &lt; 2<sup>−445</sup>)</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="leafscript">
+      <div class="container">
+        <div class="section-head">
+          <h2>LeafScript policies</h2>
+          <p class="section-intro">
+            <a href="https://github.com/BP-WG/bips/blob/golditree/bip-leafscript.md" rel="noopener noreferrer"><code>BIP-LeafScript</code></a> adapts <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0342.mediawiki" rel="noopener noreferrer"><code>BIP-342</code></a> Tapscript to <a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2st.md" rel="noopener noreferrer"><code>P2ST</code></a> and assigns <code>OP_SUCCESS232..234</code> (<code>0xE8</code>–<code>0xEA</code>) to <code>Decaf448</code> signature verification.
+          </p>
+        </div>
+
+        <div class="css-tabs">
+          <input class="tab-radio" type="radio" name="script-mode" id="tab-1" checked>
+          <label class="tab-label" for="tab-1">Single-key Decaf448</label>
+
+          <input class="tab-radio" type="radio" name="script-mode" id="tab-2">
+          <label class="tab-label" for="tab-2">k-of-n multisig</label>
+
+          <input class="tab-radio" type="radio" name="script-mode" id="tab-3">
+          <label class="tab-label" for="tab-3">Dual-curve</label>
+
+          <input class="tab-radio" type="radio" name="script-mode" id="tab-4">
+          <label class="tab-label" for="tab-4">Timelocked secp256k1</label>
+
+          <div class="tab-panel" id="panel-1">
+            <h3>Single-key Decaf448 spend</h3>
+            <p class="mb-1">
+              For a single-leaf <code>Decaf448</code> wallet (or an <code>n-of-n</code> MuSig2 / <code>k-of-n</code> FROST key-aggregated group), the Merkle path is 0 bytes and the script is 58 bytes:
+            </p>
+<pre><code># LeafScript S (58 bytes):
+OP_PUSHBYTES_56 &lt;56-byte canonical Decaf448 pk&gt; OP_CHECK448SIG (0xE8)
+
+# Witness stack (bottom -&gt; top, ~173 witness bytes = ~43.25 vbytes):
+[0] &lt;112-byte Schnorr448 signature (SIGHASH_DEFAULT)&gt;
+[1] &lt;empty merkle_path (0 bytes)&gt;
+[2] &lt;58-byte LeafScript S&gt;</code></pre>
+            <p class="text-muted">
+              At rest, the chain records only <code>OP_2 &lt;32-byte STHash&gt;</code>. At spend time, the witness costs ~43 vbytes under the 4:1 witness discount.
+            </p>
+          </div>
+
+          <div class="tab-panel" id="panel-2">
+            <h3>On-chain <code>k-of-n</code> threshold (<code>OP_CHECK448SIGADD</code>)</h3>
+            <p class="mb-1">
+              Like Tapscript’s <code>OP_CHECKSIGADD</code>, <code>LeafScript</code> defines <code>OP_CHECK448SIGADD</code> (<code>0xEA</code>) for batch-verifiable threshold policies:
+            </p>
+<pre><code># 2-of-3 Decaf448 LeafScript:
+&lt;56B pk_1&gt; OP_CHECK448SIG
+&lt;56B pk_2&gt; OP_CHECK448SIGADD
+&lt;56B pk_3&gt; OP_CHECK448SIGADD
+OP_2 OP_NUMEQUAL
+
+# Witness stack when signers 1 &amp; 3 sign (signer 2 pushes empty vector, 0 sigop cost):
+[0] &lt;112B sig_3&gt;
+[1] &lt;empty 0B&gt;
+[2] &lt;112B sig_1&gt;
+[3] &lt;merkle_path&gt;
+[4] &lt;LeafScript S&gt;</code></pre>
+            <p class="text-muted">
+              Empty signatures consume 0 sigops budget; non-empty signatures can be batch-verified across the block.
+            </p>
+          </div>
+
+          <div class="tab-panel" id="panel-3">
+            <h3>Dual-curve policy (<code>secp256k1</code> + <code>Decaf448</code>)</h3>
+            <p class="mb-1">
+              Cold storage vaults can require signatures from both independent curve families in the same script leaf:
+            </p>
+<pre><code># Dual-curve LeafScript:
+&lt;32-byte pk_secp256k1&gt; OP_CHECKSIGVERIFY (0xAD)
+&lt;56-byte pk_decaf448&gt;  OP_CHECK448SIG    (0xE8)
+
+# Witness stack:
+[0] &lt;112-byte Schnorr448 sig (key_version = 0x01)&gt;
+[1] &lt;64-byte BIP-340 sig     (key_version = 0x00)&gt;
+[2] &lt;merkle_path&gt;
+[3] &lt;LeafScript S&gt;</code></pre>
+            <p class="text-muted">
+              Both opcodes share cached transaction sub-hashes from <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0341.mediawiki" rel="noopener noreferrer"><code>BIP-341</code></a> <code>SigMsg</code> and domain-separate via <code>key_version = 0x00</code> vs <code>0x01</code>.
+            </p>
+          </div>
+
+          <div class="tab-panel" id="panel-4">
+            <h3>Tapscript compatibility (<code>secp256k1</code> + timelocks)</h3>
+            <p class="mb-1">
+              Existing <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0340.mediawiki" rel="noopener noreferrer"><code>BIP-340</code></a> / <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0342.mediawiki" rel="noopener noreferrer"><code>BIP-342</code></a> scripts—HTLCs, DLCs, <code>OP_CHECKLOCKTIMEVERIFY</code>, and <code>OP_CHECKSEQUENCEVERIFY</code> recovery paths—run inside <code>P2ST</code> with hash-hidden resting keys:
+            </p>
+<pre><code># 90-day relative timelock + secp256k1 recovery key:
+&lt;12960 blocks&gt; OP_CHECKSEQUENCEVERIFY OP_DROP
+&lt;32-byte pk_secp256k1&gt; OP_CHECKSIG</code></pre>
+            <p class="text-muted">
+              A <code>P2ST</code> tree can pair a <code>Decaf448</code> primary leaf with a timelocked <code>secp256k1</code> recovery leaf on existing hardware signers.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Opcodes <code>0xE8</code>–<code>0xEA</code></h2>
+          <p class="section-intro">
+            Rather than overloading <code>OP_CHECKSIG</code> by key length, <a href="https://github.com/BP-WG/bips/blob/golditree/bip-leafscript.md" rel="noopener noreferrer"><code>BIP-LeafScript</code></a> assigns three dedicated opcodes outside existing and proposed opcode ranges.
+          </p>
+        </div>
+
+        <div class="table-wrap mb-2">
+          <table>
+            <thead>
+              <tr>
+                <th>Byte</th>
+                <th>Decimal</th>
+                <th>Prior BIP-342 Slot</th>
+                <th class="col-highlight">LeafScript Opcode</th>
+                <th>Stack Input (bottom → top)</th>
+                <th>Stack Output</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>0xE8</code></td>
+                <td>232</td>
+                <td><code>OP_SUCCESS232</code></td>
+                <td class="col-highlight"><code>OP_CHECK448SIG</code></td>
+                <td><code>sig</code>, <code>pk</code></td>
+                <td><code>""</code> or <code>0x01</code></td>
+              </tr>
+              <tr>
+                <td><code>0xE9</code></td>
+                <td>233</td>
+                <td><code>OP_SUCCESS233</code></td>
+                <td class="col-highlight"><code>OP_CHECK448SIGVERIFY</code></td>
+                <td><code>sig</code>, <code>pk</code></td>
+                <td><em>(none; fails if invalid)</em></td>
+              </tr>
+              <tr>
+                <td><code>0xEA</code></td>
+                <td>234</td>
+                <td><code>OP_SUCCESS234</code></td>
+                <td class="col-highlight"><code>OP_CHECK448SIGADD</code></td>
+                <td><code>sig</code>, <code>n</code>, <code>pk</code></td>
+                <td><code>n</code> or <code>n + 1</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-2">
+          <div class="card card-accent-sky">
+            <h3>No opcode collisions</h3>
+            <ul>
+              <li>Avoids disabled Satoshi opcodes (<code>0x7E</code>–<code>0x99</code>, such as <code>OP_CAT</code>).</li>
+              <li>Avoids proposed covenant ranges: <code>0xBB</code>–<code>0xBD</code> (<code>OP_VAULT</code>, <code>OP_CCV</code>, <code>OP_TXHASH</code>) and <code>0xCB</code>–<code>0xCE</code> (<code>OP_INTERNALKEY</code>, <code>OP_CSFS</code>, <code>OP_PAIRCOMMIT</code>, <code>OP_TEMPLATEHASH</code>).</li>
+              <li>Avoids Liquid / Elements opcodes (ending at <code>0xE4</code>).</li>
+              <li>Leaves 20 contiguous slots (<code>0xEB</code>–<code>0xFE</code>) for Stage 2 <strong>Hashgrind</strong> opcodes.</li>
+            </ul>
+          </div>
+
+          <div class="card card-accent-green">
+            <h3>Sigops weight (<code>cost = 100</code>)</h3>
+            <p>
+              Verifying a 448-bit signature takes ~2–4× the CPU work of <code>secp256k1</code>. <code>LeafScript</code> keeps Tapscript’s per-input sigops budget <code>B = 50 + serialized_witness_size</code>, charging <code>50</code> for <code>secp256k1</code> and <code>100</code> for <code>Decaf448</code>.
+            </p>
+            <p>
+              Because each serialized Schnorr448 signature adds 113 or 114 witness bytes (&gt; 100), standard wallets and multisigs are never constrained while worst-case verification density is halved.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Verification and signing</h2>
+          <p class="section-intro">
+            Full nodes only verify signatures; they never generate keys or nonces. Splitting <a href="https://github.com/BP-WG/bips/blob/golditree/bip-schnorr448sf.md" rel="noopener noreferrer"><code>BIP-Schnorr448SF</code></a> (consensus) from <a href="https://github.com/BP-WG/bips/blob/golditree/bip-schnorr448util.md" rel="noopener noreferrer"><code>BIP-Schnorr448Util</code></a> (wallets) keeps consensus minimal.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card card-accent-mint">
+            <h3><a href="https://github.com/BP-WG/bips/blob/golditree/bip-schnorr448sf.md" rel="noopener noreferrer">BIP-Schnorr448SF</a> (consensus)</h3>
+            <ul>
+              <li><strong>Equation:</strong> Checks <code>s ⋅ G == R + e ⋅ P</code> in <code>decaf448</code>.</li>
+              <li><strong>Strict canonicality:</strong> Rejects identity points (<code>0x00<sup>56</sup></code>) for both <code>P</code> and <code>R</code>, non-canonical field encodings, and non-canonical scalars (<code>s ≥ ℓ</code>).</li>
+              <li><strong>112-byte challenge expansion:</strong> Expands 4 counter-mode blocks of <code>hash("decaf448/schnorr/challenge", r || pk || m || i)</code> before reducing mod <code>ℓ</code> (bias &lt; <code>2<sup>−452</sup></code>).</li>
+            </ul>
+          </article>
+
+          <article class="card card-accent-gold">
+            <h3><a href="https://github.com/BP-WG/bips/blob/golditree/bip-schnorr448util.md" rel="noopener noreferrer">BIP-Schnorr448Util</a> (wallets)</h3>
+            <ul>
+              <li><strong>Unbiased keys:</strong> 56 CSPRNG bytes with top 2 bits cleared (<code>AND 0x3F</code>) land in <code>[1, ℓ − 1]</code> on the first try with probability <code>&gt; 1 − 2<sup>−222</sup></code>.</li>
+              <li><strong>Hedged nonces:</strong> Masks <code>sk</code> with 32-byte auxiliary randomness (<code>decaf448/schnorr/aux</code>) before deriving <code>k</code>.</li>
+              <li><strong>Mandatory self-verify:</strong> Runs <code>Verify(pk, m, sig)</code> and zeroizes secret memory before returning.</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="accordion-list mt-2">
+          <details class="terminal-details">
+            <summary>Test vector #1 (generator P = G)</summary>
+            <div class="details-content">
+              <p>From <a href="https://github.com/BP-WG/bips/blob/golditree/bip-schnorr448sf.md" rel="noopener noreferrer"><code>BIP-Schnorr448SF</code></a> and <a href="https://github.com/BP-WG/bips/blob/golditree/bip-schnorr448util.md" rel="noopener noreferrer"><code>BIP-Schnorr448Util</code></a> (lowercase hexadecimal):</p>
+<pre><code># Secret scalar d = 1 (56 bytes little-endian):
+sk  = 0100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+
+# Canonical 56-byte Decaf448 public key (RFC 9496 generator G):
+pk  = 6666666666666666666666666666666666666666666666666666666633333333333333333333333333333333333333333333333333333333
+
+# 32-byte message &amp; 32-byte auxiliary randomness:
+m   = 0000000000000000000000000000000000000000000000000000000000000000
+aux = 0000000000000000000000000000000000000000000000000000000000000000
+
+# Resulting 112-byte Schnorr448 signature (r || s):
+sig = e6f754bb37ff32c95428fe3eb5b18aba3c63cec1a9997c76b8cf3719c3c49611385e2cdc76760dbd02ae0187841ddba2b8faa1819c6c5960a49daa0a83e9382ade31e7d1ae3ed7e10c0854d9df5fd9bcb9056cfd0d30303d56e9ace610abd8c7f2c442d95acc5aad952e2595d68e5833</code></pre>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="footer-brand-row">
+            <img src="assets/img/golditree-logo.png" alt="Golditree" width="28" height="28">
+            <span>Golditree</span>
+          </div>
+          <p>
+            LNP/BP Labs, Institute of Distributed and Cognitive Systems, Switzerland.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Pages</h4>
+          <ul class="footer-links">
+            <li><a href="architecture.html">Architecture</a></li>
+            <li><a href="p2st.html">P2ST</a></li>
+            <li><a href="cryptography.html">Cryptography</a></li>
+            <li><a href="roadmap.html">Roadmap</a></li>
+            <li><a href="standards.html">BIPs</a></li>
+            <li><a href="sponsors.html">Sponsors</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Links</h4>
+          <ul class="footer-links">
+            <li><a href="https://github.com/BP-WG/bips/tree/golditree" rel="noopener noreferrer">BP-WG / bips</a></li>
+            <li><a href="https://github.com/BP-WG/schnorr448" rel="noopener noreferrer">BP-WG / schnorr448</a></li>
+            <li><a href="https://lnp-bp.org" rel="noopener noreferrer">LNP/BP Labs</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>© 2026 LNP/BP Labs, Institute of Distributed and Cognitive Systems, Switzerland. CC-BY-4.0.</div>
+        <div class="privacy-pill">No JavaScript · No cookies · No trackers</div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

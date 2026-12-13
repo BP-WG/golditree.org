@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Architecture &amp; P2ST — Golditree: The simplest, liberal and elegant Bitcoin cryptography hardening</title>
+  <meta name="description" content="How Pay-to-Script-Tree (BIP-P2ST) SegWit v2 outputs hide public keys behind hashes, restore pre-Taproot size limits, strip unused Taproot baggage, and pair with BIP-54 consensus cleanup.">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+  <link rel="canonical" href="https://golditree.org/architecture.html">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <img class="brand-mark" src="assets/img/golditree-logo.png" alt="Golditree" width="30" height="30">
+        <span>Golditree</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="index.html">Overview</a>
+        <a href="architecture.html" aria-current="page">Architecture</a>
+        <a href="p2st.html">P2ST</a>
+        <a href="cryptography.html">Cryptography</a>
+        <a href="roadmap.html">Roadmap</a>
+        <a href="standards.html">BIPs</a>
+        <a href="sponsors.html">Sponsors</a>
+      </nav>
+
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <nav class="mobile-nav-panel" aria-label="Mobile navigation">
+          <a href="index.html">Overview</a>
+          <a href="architecture.html" aria-current="page">Architecture</a>
+          <a href="p2st.html">P2ST</a>
+          <a href="cryptography.html">Cryptography</a>
+          <a href="roadmap.html">Roadmap</a>
+          <a href="standards.html">BIPs</a>
+          <a href="sponsors.html">Sponsors</a>
+        </nav>
+      </details>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="container">
+        <h1>P2ST &amp; Consensus Cleanup</h1>
+        <p>
+          SegWit v2 script-tree outputs (<code>OP_2 &lt;32-byte STHash&gt;</code>) paired with <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0054.md" rel="noopener noreferrer"><code>BIP-54</code></a> consensus cleanup.
+        </p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>P2ST vs Taproot and P2MR</h2>
+          <p class="section-intro">
+            Taproot (<a href="https://github.com/BP-WG/bips/blob/golditree/bip-0341.mediawiki" rel="noopener noreferrer"><code>BIP-341</code></a>) exposes a raw 256-bit elliptic-curve point in every unspent output. <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0360.mediawiki" rel="noopener noreferrer"><code>BIP-360</code></a> (<code>P2MR</code>) removes the key path but keeps Taproot’s unused fields and size-limit bypasses.
+          </p>
+        </div>
+
+<pre class="mb-2"><code># Taproot (SegWit v1 / P2TR) — raw curve point Q on-chain before spend:
+scriptPubKey: OP_1 (0x51) OP_PUSHBYTES_32 &lt;32-byte x-only secp256k1 point Q&gt;
+
+# Golditree (SegWit v2 / P2ST) — 32-byte SHA-256 Merkle root only:
+scriptPubKey: OP_2 (0x52) OP_PUSHBYTES_32 &lt;32-byte STHash&gt;</code></pre>
+
+        <div class="grid-2">
+          <article class="card card-accent-coral">
+            <h3>Pre-Taproot witness size limits</h3>
+            <p>
+              Taproot removed the 10,000-byte witness script limit and had a validation bypass: if a Tapscript contained any <code>OP_SUCCESSx</code> opcode, script evaluation succeeded before enforcing the 520-byte stack element limit.
+            </p>
+            <p>
+              <a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2st.md" rel="noopener noreferrer"><code>BIP-P2ST</code></a> checks <code>byte_size(script) &lt;= 10000</code> and <code>byte_size(w) &lt;= 520</code> on every stack item <em>before</em> script decoding begins, while keeping SegWit’s 4:1 witness discount and block weight rules unchanged.
+            </p>
+          </article>
+
+          <article class="card card-accent-gold">
+            <h3>No annex, no leaf version</h3>
+            <p>
+              Taproot’s <code>0x50</code> annex has no consensus meaning, is non-standard on mainnet, and collides with trailing witness items in hash-based schemes such as <code>SHRINCS</code>.
+            </p>
+            <p>
+              In <code>P2TR</code>, the leaf version shared a byte with the internal key’s parity bit; without an internal key, keeping leaf version wastes a full byte on every spend. <code>LeafScript</code> retains <code>OP_SUCCESSx</code> opcodes for future script upgrades without that overhead.
+            </p>
+          </article>
+
+          <article class="card card-accent-mint">
+            <h3>64-level Merkle path</h3>
+            <p>
+              Instead of a headered control block, the second-to-top witness item in <code>P2ST</code> is a plain <code>merkle_path</code> of 32-byte sibling hashes. For a single-leaf wallet, <code>merkle_path</code> is 0 bytes (empty item).
+            </p>
+            <p>
+              <code>P2ST</code> caps <code>merkle_path</code> at <strong>2,048 bytes (64 levels)</strong> instead of Taproot’s 128 levels, supporting up to <code>2<sup>64</sup></code> leaves while halving worst-case Merkle hashing work.
+            </p>
+          </article>
+
+          <article class="card card-accent-sky">
+            <h3>Modular specification layers</h3>
+            <p>
+              <a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2st.md" rel="noopener noreferrer"><code>BIP-P2ST</code></a> separates output commitment and Merkle proof verification from leaf opcodes (<a href="https://github.com/BP-WG/bips/blob/golditree/bip-leafscript.md" rel="noopener noreferrer"><code>BIP-LeafScript</code></a>), signature verification (<a href="https://github.com/BP-WG/bips/blob/golditree/bip-schnorr448sf.md" rel="noopener noreferrer"><code>BIP-Schnorr448SF</code></a>), and wallet signing (<a href="https://github.com/BP-WG/bips/blob/golditree/bip-schnorr448util.md" rel="noopener noreferrer"><code>BIP-Schnorr448Util</code></a>) or address formats (<a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2staddr.md" rel="noopener noreferrer"><code>BIP-P2STAddr</code></a>).
+            </p>
+            <p>
+              Reviewers can audit a compact state machine independently, and later hash-based opcodes slot into <code>LeafScript</code> without introducing SegWit v3. See <a href="p2st.html#baid64">P2ST &amp; Baid64 addresses →</a>
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>P2ST validation</h2>
+          <p class="section-intro">
+            Spending a <code>P2ST</code> output pops <code>script</code> and <code>merkle_path</code> from the top of the witness stack, enforces byte bounds, verifies the Merkle root against <code>STHash</code>, and executes <code>LeafScript</code>.
+          </p>
+        </div>
+
+        <div class="construction-box">
+          <div class="formula-bar">
+            <span class="pill-p2st">P2ST</span>
+            <span class="formula-desc">SegWit v2 witness validation</span>
+            <span class="formula-op">=</span>
+            <span class="pill-dashed">P2MR</span>
+            <span class="formula-op">−</span>
+            <span class="pill-dashed">Annex</span>
+            <span class="formula-op">−</span>
+            <span class="pill-dashed">Leaf<br>Version</span>
+            <span class="formula-op">+</span>
+            <span class="pill-dashed">Pre-taproot<br>size limits</span>
+          </div>
+
+          <div class="witness-diagram">
+            <div class="witness-row">
+              <div class="witness-label">Witness Top − 1<br>(Merkle proof)</div>
+              <div class="witness-bar">merkle_path (0..64 × 32-byte sibling hashes)</div>
+              <div class="limit-callout">
+                <span class="limit-arrow" aria-hidden="true">◄</span>
+                <span>2048 bytes<br>size limit</span>
+              </div>
+            </div>
+
+            <div class="witness-row">
+              <div class="witness-label">Witness Top<br>(Leaf script S)</div>
+              <div class="leafscript-frame">
+                <div class="leaf-mode-row">
+                  <span class="leaf-pill">SECP256K1 SCHNORR (BIP-340)</span>
+                </div>
+                <div class="leaf-mode-row indent-mid">
+                  <span class="leaf-pill">DECAF448 SCHNORR (BIP-Schnorr448SF)</span>
+                </div>
+                <div class="leaf-mode-row">
+                  <span class="leaf-pill">SECP256K1 SCHNORR</span>
+                  <span class="formula-op">+</span>
+                  <span class="leaf-pill">DECAF448 SCHNORR</span>
+                </div>
+              </div>
+              <div class="limit-callout">
+                <span class="limit-arrow" aria-hidden="true">◄</span>
+                <span>10000 bytes<br>size limit</span>
+              </div>
+            </div>
+
+            <div class="witness-row">
+              <div class="witness-label">Remaining<br>witness stack W</div>
+              <div class="witness-bar">Pk / Script Arguments</div>
+              <div class="limit-callout">
+                <span class="limit-arrow" aria-hidden="true">◄</span>
+                <span>520 bytes<br>size limit</span>
+              </div>
+            </div>
+
+            <div class="witness-row">
+              <div class="witness-label" aria-hidden="true"></div>
+              <div class="witness-bar">Sig (64/65 B or 112/113 B)</div>
+              <div class="limit-callout">
+                <span class="limit-arrow" aria-hidden="true">◄</span>
+                <span>520 bytes<br>size limit</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="merkle-pipeline">
+            <div class="merkle-step">
+              <div class="merkle-step-num">S1–S2</div>
+              <h4>Bounds check</h4>
+              <p>Require ≥2 stack items. Pop <code>S</code> (≤10,000 B) and <code>MP</code> (≤2,048 B, multiple of 32). Verify all remaining items ≤520 B.</p>
+            </div>
+            <div class="merkle-step">
+              <div class="merkle-step-num">S4</div>
+              <h4>ScriptLeaf hash</h4>
+              <p>Compute tagged SHA-256 leaf digest: <code>k = hash("ScriptLeaf", compactSize(S) || S)</code>.</p>
+            </div>
+            <div class="merkle-step">
+              <div class="merkle-step-num">S5</div>
+              <h4>Lexicographic walk</h4>
+              <p>For each 32 B sibling <code>X</code> in <code>MP</code>, sort <code>(k, X)</code> lexicographically and hash with tag <code>"ScriptBranch"</code>.</p>
+            </div>
+            <div class="merkle-step">
+              <div class="merkle-step-num">S6</div>
+              <h4>Root check &amp; execute</h4>
+              <p>Verify final <code>k == STHash</code> in <code>scriptPubKey</code>, then execute <code>S</code> under <a href="https://github.com/BP-WG/bips/blob/golditree/bip-leafscript.md" rel="noopener noreferrer"><code>BIP-LeafScript</code></a> rules.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion-list mt-2">
+          <details class="terminal-details">
+            <summary>BIP-P2ST validation algorithm (Knuth pseudocode)</summary>
+            <div class="details-content">
+              <p>Normative validation algorithm from <a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2st.md" rel="noopener noreferrer"><code>BIP-P2ST</code></a>:</p>
+<pre><code>Given a witness stack W of length n;
+defining `return FAIL` to fail and terminate script execution.
+
+S1. [Initialization.]
+    If n &lt; 2, return FAIL,
+    Set S &lt;- pop(W),
+    Set MP &lt;- pop(W),
+    Set l &lt;- byte_size(MP).
+
+S2. [Bounds checks.]
+    If byte_size(S) &gt; 10000, return FAIL,
+    For w in W, If byte_size(w) &gt; 520, return FAIL,
+    If l &gt; 2048 or l % 32 =/= 0, return FAIL.
+
+S3. [Split Merkle Path.]
+    Set M &lt;- split(MP, 32).
+
+S4. [Initialize first hash.]
+    Set j &lt;- 1,
+    Set k[j] &lt;- hash("ScriptLeaf", compactSize(S), S).
+
+S5. [Compute the hashes through the Merkle Tree.]
+    While X &lt;- pop(M),
+        Set j &lt;- j + 1,
+        Set k[j] = hash("ScriptBranch", lexOrder(k[j-1], X)).
+
+S6. [Compare root hash commitment.]
+    If k[j] != STHash, return FAIL.
+
+[Proceed to LeafScript execution per BIP-LeafScript].</code></pre>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Output comparison</h2>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Property</th>
+                <th>P2WSH (SegWit v0)</th>
+                <th>P2TR (Taproot v1)</th>
+                <th>P2MR (<a href="https://github.com/BP-WG/bips/blob/golditree/bip-0360.mediawiki" rel="noopener noreferrer">BIP-360</a>)</th>
+                <th class="col-highlight">P2ST (<a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2st.md" rel="noopener noreferrer">BIP-P2ST</a>)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>On-chain <code>scriptPubKey</code></strong></td>
+                <td><code>OP_0 &lt;32B SHA256&gt;</code></td>
+                <td><code>OP_1 &lt;32B PubKey&gt;</code></td>
+                <td>SegWit output w/ root</td>
+                <td class="col-highlight"><code>OP_2 &lt;32B STHash&gt;</code></td>
+              </tr>
+              <tr>
+                <td><strong>PubKey hidden at rest</strong></td>
+                <td><span class="badge badge-ok">Yes (SHA-256)</span></td>
+                <td><span class="badge badge-bad">No (raw point)</span></td>
+                <td><span class="badge badge-ok">Yes</span></td>
+                <td class="col-highlight"><span class="badge badge-ok">Yes (tagged SHA-256)</span></td>
+              </tr>
+              <tr>
+                <td><strong>Script tree (MAST)</strong></td>
+                <td><span class="badge badge-bad">No (full script)</span></td>
+                <td><span class="badge badge-ok">Yes</span></td>
+                <td><span class="badge badge-ok">Yes</span></td>
+                <td class="col-highlight"><span class="badge badge-ok">Yes (0 B path for 1 leaf)</span></td>
+              </tr>
+              <tr>
+                <td><strong>10,000 B script limit</strong></td>
+                <td><span class="badge badge-ok">Enforced</span></td>
+                <td><span class="badge badge-bad">Removed</span></td>
+                <td><span class="badge badge-bad">Removed</span></td>
+                <td class="col-highlight"><span class="badge badge-ok">Restored pre-decode</span></td>
+              </tr>
+              <tr>
+                <td><strong><code>OP_SUCCESSx</code> 520 B bypass</strong></td>
+                <td>N/A</td>
+                <td><span class="badge badge-bad">Vulnerable</span></td>
+                <td><span class="badge badge-bad">Vulnerable</span></td>
+                <td class="col-highlight"><span class="badge badge-ok">Fixed</span></td>
+              </tr>
+              <tr>
+                <td><strong>Annex &amp; leaf version byte</strong></td>
+                <td>None</td>
+                <td>Annex + 33 B ctrl min</td>
+                <td>Keeps annex + leaf ver</td>
+                <td class="col-highlight"><span class="badge badge-ok">Removed</span></td>
+              </tr>
+              <tr>
+                <td><strong>Max Merkle proof depth</strong></td>
+                <td>N/A</td>
+                <td>128 levels (4,096 B)</td>
+                <td>128 levels (4,096 B)</td>
+                <td class="col-highlight"><strong>64 levels (2,048 B)</strong></td>
+              </tr>
+              <tr>
+                <td><strong>448-bit Schnorr</strong></td>
+                <td><span class="badge badge-bad">No</span></td>
+                <td><span class="badge badge-bad">No (secp256k1 only)</span></td>
+                <td><span class="badge badge-warn">Coupled to Tapscript</span></td>
+                <td class="col-highlight"><span class="badge badge-ok">Decaf448 + hybrid</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="bip54">
+      <div class="container">
+        <div class="section-head">
+          <h2>BIP-54 consensus cleanup</h2>
+          <p class="section-intro">
+            <a href="https://github.com/BP-WG/bips/blob/golditree/bip-golditree.md" rel="noopener noreferrer"><code>BIP-Golditree</code></a> activates Antoine Poinsot and Matt Corallo’s <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0054.md" rel="noopener noreferrer"><code>BIP-54</code></a> alongside <a href="https://github.com/BP-WG/bips/blob/golditree/bip-p2st.md" rel="noopener noreferrer"><code>P2ST</code></a> to fix four long-standing consensus vulnerabilities in the same soft-fork.
+          </p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card card-accent-gold">
+            <h3>Timewarp fix</h3>
+            <p>
+              Bitcoin’s off-by-one retarget window lets a majority-hashrate attacker manipulate difficulty-boundary timestamps to drop difficulty to minimum within 38 days. <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0054.md" rel="noopener noreferrer"><code>BIP-54</code></a> constrains timestamps at block <code>N % 2016 == 0</code> and <code>N % 2016 == 2015</code> to close the attack.
+            </p>
+          </article>
+
+          <article class="card card-accent-mint">
+            <h3>2,500 legacy sigops cap</h3>
+            <p>
+              Pathological legacy and P2SH transactions can force full nodes to spend minutes hashing quadratic sighash data. <a href="https://github.com/BP-WG/bips/blob/golditree/bip-0054.md" rel="noopener noreferrer"><code>BIP-54</code></a> caps legacy/P2SH input sigops at <strong>2,500 per transaction</strong>, cutting worst-case block validation time 40× while leaving standard wallet transactions unaffected.
+            </p>
+          </article>
+
+          <article class="card card-accent-sky">
+            <h3>64-byte transaction ban</h3>
+            <p>
+              Because SHA-256d inner Merkle nodes are 64 bytes, a 64-byte witness-stripped transaction can impersonate an inner tree node and spoof SPV inclusion proofs. Invalidating 64-byte stripped transactions (non-standard since 2019) hardens Merkle proof verifiers.
+            </p>
+          </article>
+
+          <article class="card card-accent-green">
+            <h3>Coinbase locktime (retires BIP-30)</h3>
+            <p>
+              Requiring coinbase transactions to set <code>nLockTime = height - 1</code> (and <code>nSequence != 0xffffffff</code>) prevents coinbase TXID collisions after block 1,983,702, retiring full-UTXO duplicate checks (<a href="https://github.com/BP-WG/bips/blob/golditree/bip-0030.mediawiki" rel="noopener noreferrer"><code>BIP-30</code></a>) and unblocking stateless Utreexo (<code>BIP-182</code>) nodes.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="footer-brand-row">
+            <img src="assets/img/golditree-logo.png" alt="Golditree" width="28" height="28">
+            <span>Golditree</span>
+          </div>
+          <p>
+            LNP/BP Labs, Institute of Distributed and Cognitive Systems, Switzerland.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>Pages</h4>
+          <ul class="footer-links">
+            <li><a href="architecture.html">Architecture</a></li>
+            <li><a href="p2st.html">P2ST</a></li>
+            <li><a href="cryptography.html">Cryptography</a></li>
+            <li><a href="roadmap.html">Roadmap</a></li>
+            <li><a href="standards.html">BIPs</a></li>
+            <li><a href="sponsors.html">Sponsors</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Links</h4>
+          <ul class="footer-links">
+            <li><a href="https://github.com/BP-WG/bips/tree/golditree" rel="noopener noreferrer">BP-WG / bips</a></li>
+            <li><a href="https://github.com/BP-WG/schnorr448" rel="noopener noreferrer">BP-WG / schnorr448</a></li>
+            <li><a href="https://lnp-bp.org" rel="noopener noreferrer">LNP/BP Labs</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div>© 2026 LNP/BP Labs, Institute of Distributed and Cognitive Systems, Switzerland. CC-BY-4.0.</div>
+        <div class="privacy-pill">No JavaScript · No cookies · No trackers</div>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
